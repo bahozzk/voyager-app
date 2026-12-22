@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voyager</string>
+
+    <!-- Navigation -->
+    <string name="nav_search">Zoeken</string>
+    <string name="nav_planner">Planner</string>
+    <string name="nav_profile">Profiel</string>
+
+    <!-- Home / Search Hero -->
+    <string name="home_title">Voyager</string>
+    <string name="home_subtitle">Plan je Europese treinavontuur</string>
+    <string name="search_from_label">Van</string>
+    <string name="search_from_placeholder">Waar vertrek je vandaan?</string>
+    <string name="search_to_label">Naar</string>
+    <string name="search_to_placeholder">Waar ga je naartoe?</string>
+    <string name="search_swap_description">Vertrek en bestemming omwisselen</string>
+    <string name="search_plan_journey">Reis plannen</string>
+    <string name="search_mode_train">Trein</string>
+    <string name="search_mode_bus">Bus</string>
+    <string name="search_find_trains">Treinen zoeken</string>
+    <string name="search_find_buses">Bussen zoeken</string>
+    <string name="bus_price_from">Vanaf € %1$.2f</string>
+    <string name="bus_price_book_flixbus">Boek op Flixbus • € %1$.2f</string>
+    <string name="bus_price_fetching">Prijs ophalen…</string>
+    <string name="bus_price_check_flixbus">Bekijk prijs op Flixbus</string>
+    <string name="search_select_date">Datum kiezen</string>
+    <string name="search_select_time">Tijd kiezen</string>
+    <string name="search_plan_your_journey">Plan je reis</string>
+    <string name="search_empty_title">Waar gaan we heen?</string>
+    <string name="search_empty_subtitle">Doorzoek duizenden Europese trein- en busroutes</string>
+
+    <!-- Journey Results -->
+    <string name="results_origin_default">Vertrek</string>
+    <string name="results_destination_default">Bestemming</string>
+    <string name="results_no_journeys_title">Geen reizen gevonden</string>
+    <string name="results_no_journeys_subtitle">Probeer je zoekcriteria aan te passen of kies een andere datum.</string>
+    <string name="results_modify_search">Zoekopdracht aanpassen</string>
+    <string name="results_error_title">Er is iets misgegaan</string>
+    <string name="results_retry">Opnieuw proberen</string>
+    <string name="results_view_details">Details bekijken</string>
+    <string name="results_direct">Direct</string>
+    <string name="results_transfer_count">%1$d overstap</string>
+    <string name="results_transfers_count">%1$d overstappen</string>
+    <string name="results_next_day">+1</string>
+    <string name="results_journey_description">%1$s, vertrek %2$s vanaf %3$s, aankomst %4$s %5$s, %6$s</string>
+
+    <!-- Journey Details -->
+    <string name="details_title">Reisdetails</string>
+    <string name="details_list">Lijst</string>
+    <string name="details_map">Kaart</string>
+    <string name="details_departure">Vertrek</string>
+    <string name="details_arrival">Aankomst</string>
+    <string name="details_transfer">Overstap · %1$s</string>
+    <string name="details_tight_transfer">Krappe overstap · %1$s</string>
+    <string name="details_show_stops">%1$d tussenstops tonen</string>
+    <string name="details_hide_stops">Stops verbergen</string>
+    <string name="details_direction">Richting: %1$s</string>
+    <string name="details_no_journey">Geen reis geselecteerd</string>
+    <string name="details_save_to_trip">Opslaan in reis</string>
+    <string name="details_map_unavailable">Kaartgegevens niet beschikbaar</string>
+    <string name="details_map_unavailable_desc">Geen coördinaten beschikbaar voor deze reis.</string>
+    <string name="details_summary_route">%1$s → %2$s</string>
+
+    <!-- Planner & Trips -->
+    <string name="planner_title">Planner</string>
+    <string name="planner_my_trips">Mijn reizen</string>
+    <string name="planner_discovereu_pass">DiscoverEU-pas</string>
+    <string name="planner_travel_days_used">Gebruikte reisdagen</string>
+    <string name="planner_days_format">%1$d van %2$d dagen</string>
+    <string name="planner_countries_visited">Bezochte landen</string>
+    <string name="planner_create_trip">Reis aanmaken</string>
+    <string name="planner_new_trip">Nieuwe reis</string>
+    <string name="planner_trip_name">Naam van de reis</string>
+    <string name="planner_trip_name_placeholder">bijv. Zomer Eurotrip</string>
+    <string name="planner_choose_emoji">Kies een emoji</string>
+    <string name="planner_empty_trips_title">Nog geen reizen gepland</string>
+    <string name="planner_empty_trips_subtitle">Begin met het plannen van je eerste Europese avontuur!</string>
+    <string name="planner_delete_trip_title">Reis verwijderen</string>
+    <string name="planner_delete_trip_confirm">Weet je zeker dat je deze reis en opgeslagen trajecten wilt verwijderen?</string>
+    <string name="trip_details_title">Reisdetails</string>
+    <string name="trip_details_journeys">Trajecten</string>
+    <string name="trip_details_empty">Nog geen trajecten toegevoegd.</string>
+    <string name="trip_details_empty_hint">Zoek treinen en sla je trajecten hier op!</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profiel</string>
+    <string name="profile_screen_title">Profiel en Instellingen</string>
+    <string name="profile_edit_title">Profiel bewerken</string>
+    <string name="profile_guest_title">Gast-reiziger</string>
+    <string name="profile_guest_subtitle">Tik om in te loggen en je reizen te synchroniseren</string>
+    <string name="profile_default_user">DiscoverEU Reiziger</string>
+    <string name="profile_default_pass">Global Pass • 7 Dagen in 1 Maand</string>
+    <string name="profile_full_name">Volledige naam</string>
+    <string name="profile_country">Land van herkomst</string>
+    <string name="profile_pass_type">Type pas</string>
+    <string name="profile_pass_number">Pasnummer</string>
+    <string name="profile_save_changes">Wijzigingen opslaan</string>
+    <string name="profile_save_success">Profiel succesvol bijgewerkt!</string>
+    <string name="profile_save_error">Kan profiel niet bijwerken</string>
+    <string name="profile_email_provider_notice">E-mail wordt beheerd door je inlogprovider</string>
+
+    <!-- Settings Sections -->
+    <string name="section_preferences">Voorkeuren</string>
+    <string name="setting_theme">Thema</string>
+    <string name="setting_theme_subtitle">Donker, Licht of Systeemstandaard</string>
+    <string name="setting_language">Taal</string>
+    <string name="setting_language_subtitle">Kies je gewenste taal</string>
+
+    <!-- Travel Routing Section -->
+    <string name="section_travel_routing">Reisplanning &amp; Voorkeuren</string>
+    <string name="setting_travel_routing_summary">Reserveringen, overstappen en tijdnotatie</string>
+    <string name="setting_avoid_reservations">Zitplaatsreserveringen vermijden</string>
+    <string name="setting_avoid_reservations_subtitle">Geef voorrang aan regionale en reserveringsvrije treinen</string>
+    <string name="setting_relaxed_transfers">Ruime overstaptijd</string>
+    <string name="setting_relaxed_transfers_subtitle">Kies voor langere overstaptijd (&gt; 15 min)</string>
+    <string name="setting_time_format_24h">24-uursnotatie</string>
+    <string name="setting_time_format_24h_subtitle">Toon treintijden in 24-uursnotatie</string>
+    <string name="setting_push_notifications">Reisherinneringen &amp; Meldingen</string>
+    <string name="setting_push_notifications_subtitle">Meldingen vóór vertrek en bij spoorwijzigingen</string>
+
+    <!-- Travel Settings Section -->
+    <string name="section_travel">Reisinstellingen</string>
+    <string name="setting_pass_details">Mijn pasdetails</string>
+    <string name="setting_pass_subtitle">DiscoverEU Global Pass instellingen</string>
+    <string name="setting_offline">Offline gegevens &amp; kaarten</string>
+    <string name="setting_offline_subtitle">Beheer offline routes en gegevens</string>
+
+    <!-- Support & About Section -->
+    <string name="section_support">Ondersteuning &amp; Info</string>
+    <string name="setting_help">Helpcentrum</string>
+    <string name="setting_help_subtitle">Veelgestelde vragen &amp; ondersteuning</string>
+    <string name="setting_about">Over Voyager</string>
+    <string name="setting_about_subtitle">Versie 1.0.0 • DiscoverEU-metgezel</string>
+    <string name="section_account">Account</string>
+    <string name="action_sign_in">Inloggen / Registreren</string>
+    <string name="action_sign_out">Uitloggen</string>
+    <string name="sign_out_confirm_title">Uitloggen</string>
+    <string name="sign_out_confirm_desc">Weet je zeker dat je wilt uitloggen? Je opgeslagen reizen blijven veilig in de cloud.</string>
+
+    <!-- Language Settings -->
+    <string name="language_title">Taal</string>
+    <string name="language_select_header">KIES APPTAAL</string>
+    <string name="language_system_default">Systeemstandaard</string>
+    <string name="language_system_default_subtitle">Volgt de taal van je apparaat</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_screen_title">Thema en Weergave</string>
+    <string name="theme_appearance_header">WEERGAVEMODUS</string>
+    <string name="theme_system">Systeemstandaard</string>
+    <string name="theme_system_subtitle">Volgt de apparaatinstellingen</string>
+    <string name="theme_light">Lichte modus</string>
+    <string name="theme_light_subtitle">Lichte stijl met hoog contrast</string>
+    <string name="theme_dark">Donkere modus</string>
+    <string name="theme_dark_subtitle">Minimalistisch donker leisteenpalet</string>
+    <string name="theme_oled_black">OLED Puur Zwart</string>
+    <string name="theme_oled_black_subtitle">Puur zwarte achtergronden voor batterijbesparing op AMOLED-schermen</string>
+
+    <!-- Pass Settings -->
+    <string name="pass_screen_title">Mijn pasdetails</string>
+    <string name="pass_type_header">TYPE PAS</string>
+    <string name="pass_duration_header">GELDIGHEIDSDUUR</string>
+
+    <!-- Offline Settings -->
+    <string name="offline_screen_title">Offline gegevens &amp; kaarten</string>
+    <string name="offline_storage_header">OFFLINE OPSLAG</string>
+    <string name="offline_cached_routes">Opgeslagen dienstregelingen &amp; routes</string>
+    <string name="offline_cached_tiles">Gedownloade kaarttegels</string>
+    <string name="offline_clear_cache">Offline cache wissen</string>
+
+    <!-- Help Center -->
+    <string name="help_screen_title">Helpcentrum</string>
+    <string name="help_faq_header">VEELGESTELDE VRAGEN</string>
+    <string name="help_faq_1_q">Heb ik zitplaatsreserveringen nodig?</string>
+    <string name="help_faq_1_a">Voor hogesnelheidstreinen (TGV, Eurostar, Frecciarossa) is reserveren verplicht. Voor regionale treinen over het algemeen niet.</string>
+    <string name="help_faq_2_q">Hoe werken reisdagen?</string>
+    <string name="help_faq_2_a">Een reisdag duurt van 00:00 tot 23:59 CET. Op die dag kun je een onbeperkt aantal treinen nemen.</string>
+    <string name="help_faq_3_q">Mag ik in mijn eigen land reizen?</string>
+    <string name="help_faq_3_a">Je mag één uitreis en één inreis in je eigen woonland maken.</string>
+    <string name="help_contact_support">Contact opnemen met support</string>
+
+    <!-- About -->
+    <string name="about_screen_title">Over Voyager</string>
+    <string name="about_tagline">Jouw moderne Europese treinreisplanner</string>
+    <string name="about_discovereu_credit">Gemaakt met passie voor DiscoverEU-reizigers in heel Europa.</string>
+    <string name="about_version">Versie 1.0.0 (Build 100)</string>
+    <string name="about_open_source">Open Source-licenties</string>
+    <string name="about_terms">Servicevoorwaarden</string>
+    <string name="about_privacy">Privacybeleid</string>
+
+    <!-- Auth / Onboarding -->
+    <string name="auth_sign_in">Inloggen</string>
+    <string name="auth_create_account">Account aanmaken</string>
+    <string name="auth_welcome">Welkom bij Voyager</string>
+    <string name="auth_welcome_subtitle">Jouw paspoort voor Europese treinavonturen</string>
+    <string name="auth_full_name">Volledige naam</string>
+    <string name="auth_email">E-mailadres</string>
+    <string name="auth_password">Wachtwoord</string>
+    <string name="auth_forgot_password">Wachtwoord vergeten?</string>
+    <string name="auth_reset_sent">Herstelmail verzonden! Controleer je inbox.</string>
+    <string name="auth_or_continue_with">OF GA VERDER MET</string>
+    <string name="auth_continue_guest">Doorgaan als gast →</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_facebook">Facebook</string>
+    <string name="auth_error_missing_fields">Voer e-mail en wachtwoord in</string>
+    <string name="auth_error_fill_all">Vul alle velden in</string>
+    <string name="auth_error_password_length">Wachtwoord moet minimaal 6 tekens lang zijn</string>
+
+    <!-- Common -->
+    <string name="navigate_back">Terug</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_close">Sluiten</string>
+    <string name="select_time_title">Tijd selecteren</string>
+    <string name="zoom_in">Inzoomen</string>
+    <string name="zoom_out">Uitzoomen</string>
+    <string name="fit_route">Route passend maken</string>
+    <string name="loading">Laden…</string>
+
+    <!-- Added Localizations -->
+    <string name="badge_fastest">Snelste</string>
+    <string name="badge_fewest_transfers">Minste overstappen</string>
+    <string name="badge_best_value">Beste prijs</string>
+    <string name="details_book_now">Ticket boeken</string>
+    <string name="details_book_on_flixbus">Boeken op FlixBus</string>
+    <string name="trip_next_up">BINNENKORT</string>
+    <string name="stat_hero_days_label">DAGEN TOT VERTREK</string>
+    <string name="stat_hero_today">VANDAAG</string>
+    <string name="stat_hero_departing">VERTREK</string>
+    <string name="stat_hero_saved_trips">OPGESLAGEN REIZEN</string>
+    <string name="stat_hero_saved_trip">OPGESLAGEN REIS</string>
+    <string name="stat_hero_next_trip_prefix">Volgende: %1$s</string>
+    <string name="stat_hero_badge_soon">BINNENKORT</string>
+    <string name="home_popular_getaways">POPULAIRE BESTEMMINGEN</string>
+    <string name="home_where_to_next">Waar gaan we heen?</string>
+    <string name="home_curated_subtitle">Prachtige panoramische routes &amp; populaire Europese stedentrips</string>
+    <string name="home_category_all">Alles</string>
+    <string name="home_category_scenic_alps">Schilderachtige Alpen</string>
+    <string name="home_category_high_speed">Hogesnelheid</string>
+    <string name="home_category_coastal_epic">Kust &amp; Avontuur</string>
+    <string name="home_tag_epic_route">Epische route</string>
+    <string name="home_from_departure">VAN • VERTREK</string>
+    <string name="home_to_destination">NAAR • BESTEMMING</string>
+    <string name="home_locating_stations">Stations zoeken…</string>
+    <string name="home_search_journeys">Reizen zoeken</string>
+    <string name="home_clear_origin">Vertrekstation wissen</string>
+    <string name="home_clear_destination">Bestemming wissen</string>
+    <string name="theme_studio_title">Thema Studio</string>
+    <string name="theme_studio_subtitle">Weergave &amp; Spooraccenten</string>
+    <string name="theme_live_preview">LIVE VOORVERTONING</string>
+    <string name="theme_surface_mode_header">OPPERVLAKTEMODUS</string>
+    <string name="theme_accent_gradient_header">ACCENTVERLOPEN</string>
+    <string name="theme_surface_light">Licht</string>
+    <string name="theme_surface_charcoal">Antraciet</string>
+    <string name="theme_surface_oled_black">OLED Zwart</string>
+    <string name="theme_preview_book">Boeken</string>
+    <string name="theme_preview_route">Grenoble  →  Milano</string>
+    <string name="theme_preview_details">4h 12m · Rechtstreeks TGV INOUI</string>
+    <string name="theme_accent_autumn_sunset">Herfstzonsondergang</string>
+    <string name="theme_accent_autumn_sunset_desc">Warm oranje gloed naar goudamber</string>
+    <string name="theme_accent_bernina_crimson">Bernina Karmijnrood</string>
+    <string name="theme_accent_bernina_crimson_desc">Zwitsers robijnrood naar koraal</string>
+    <string name="theme_accent_nightjet_violet">Nightjet Paars</string>
+    <string name="theme_accent_nightjet_violet_desc">Elektrisch magenta naar stralend violet-indigo</string>
+    <string name="theme_accent_alpine_emerald">Alpensmaragd</string>
+    <string name="theme_accent_alpine_emerald_desc">Diep woudsmaragd naar oplichtend mint</string>
+    <string name="theme_accent_eurostar_cobalt">Eurostar Kobaltblauw</string>
+    <string name="theme_accent_eurostar_cobalt_desc">Koninklijk kobalt naar elektrisch cyaan</string>
+    <string name="theme_accent_riviera_rose">Riviera Roze</string>
+    <string name="theme_accent_riviera_rose_desc">Middellandse Zeekoraal naar flamingoroze</string>
+    <string name="theme_accent_nordic_aurora">Noorderlicht</string>
+    <string name="theme_accent_nordic_aurora_desc">Diep schemerindigo naar pooltürkis</string>
+    <string name="theme_accent_golden_express">Golden Express</string>
+    <string name="theme_accent_golden_express_desc">Barnsteengoud naar zonnige honing</string>
+    <string name="theme_accent_material_you">Material You</string>
+    <string name="theme_accent_material_you_desc">Dynamisch systeempalet</string>
+    <string name="trip_not_found">Reis niet gevonden</string>
+    <string name="trip_go_back">Terug</string>
+    <string name="trip_saved_journey_details_subtitle">Opgeslagen reisdetails</string>
+    <string name="trip_saved_journeys_header">OPGESLAGEN REIZEN (%1$d)</string>
+    <string name="trip_empty_journeys_title">Nog geen ritten in deze reis</string>
+    <string name="trip_empty_journeys_subtitle">Zoek en plan treinroutes via het beginscherm en bewaar ze in «%1$s».</string>
+    <string name="trip_journey_removed">Rit verwijderd uit %1$s</string>
+    <string name="trip_undo">Ongedaan maken</string>
+    <string name="trip_swipe_remove">Verwijderen</string>
+    <string name="trip_delete_dialog_title">Reis verwijderen</string>
+    <string name="trip_delete_dialog_confirm">Weet u zeker dat u «%1$s» en alle opgeslagen ritten wilt verwijderen?</string>
+    <string name="planner_upcoming_section">BINNENKORT</string>
+    <string name="planner_past_trips_section">EERDERE REIZEN</string>
+    <string name="planner_adventure_prompt_title">Klaar voor uw volgende avontuur?</string>
+    <string name="planner_adventure_prompt_subtitle">Ontdek schilderachtige treinroutes door 33 Europese landen</string>
+    <string name="planner_plan_new_journey">Nieuwe rit plannen</string>
+    <string name="summary_journeys_one">%1$d Rit</string>
+    <string name="summary_journeys_other">%1$d Ritten</string>
+    <string name="summary_days_one">%1$d Dag</string>
+    <string name="summary_days_other">%1$d Dagen</string>
+    <string name="summary_no_journeys_yet">Nog geen ritten</string>
+    <string name="summary_saved_journeys_count_one">%1$d Opgeslagen rit · %2$s</string>
+    <string name="summary_saved_journeys_count_other">%1$d Opgeslagen ritten · %2$s</string>
+    <string name="summary_no_saved_journeys_tap">Nog geen ritten opgeslagen — tik om tickets toe te voegen</string>
+    <string name="map_my_travel_map">Mijn Europese reiskaart</string>
+    <string name="map_journeys_count_one">· 1 rit</string>
+    <string name="map_journeys_count_other">· %1$d ritten</string>
+    <string name="map_no_saved_journeys_title">Geen opgeslagen ritten op kaart</string>
+    <string name="map_no_saved_journeys_desc">Sla treinreizen op om uw complete Europese reisnetwerk hier te bekijken.</string>
+    <string name="map_marker_departure">Vertrek: %1$s</string>
+    <string name="map_marker_stop">Tussenstop: %1$s</string>
+    <string name="map_marker_transfer">Overstap: %1$s</string>
+    <string name="map_marker_destination">Bestemming: %1$s</string>
+    <string name="sort_earliest">Vroegste</string>
+    <string name="results_update_results">Resultaten bijwerken</string>
+    <string name="action_done">Klaar</string>
+    <string name="action_edit">Bewerken</string>
+    <string name="journey_direct">Rechtstreeks</string>
+    <string name="journey_transfer_one">1 overstap</string>
+    <string name="journey_transfer_other">%1$d overstappen</string>
+    <string name="details_book_on_itabus">Boeken op Itabus</string>
+    <string name="details_book_on_regiojet">Boeken op RegioJet</string>
+    <string name="dialog_trip_name">Reisnaam</string>
+    <string name="dialog_trip_name_placeholder">bijv. Zomer EuroTrip</string>
+    <string name="dialog_create_trip">Aanmaken</string>
+    <string name="dialog_create_new_trip">Nieuwe reis aanmaken</string>
+    <string name="about_version_desc">Versie 1.0.0 • DiscoverEU Reisgenoot</string>
+    <string name="about_app_description">Een minimalistische Europese treinplanner ontworpen voor spooravonturen van de nieuwe generatie.</string>
+    <string name="about_powered_by_open_data">AANGEDREVEN DOOR OPEN DATA</string>
+    <string name="about_transitous_title">Transitous &amp; MOTIS</string>
+    <string name="about_transitous_desc">Gratis open-source routeplanner voor openbaar vervoer in Europa</string>
+    <string name="about_osm_title">OpenStreetMap-bijdragers</string>
+    <string name="about_osm_desc">Door de community gedreven open cartografie en geografische routegegevens</string>
+    <string name="about_wikimedia_title">Wikimedia Foundation</string>
+<string name="about_wikimedia_desc">Vrije foto\'s van bezienswaardigheden van Wikipedia &amp; Commons</string>
+    <string name="about_made_with_love">Gemaakt met ❤️ voor Europese treinreizigers</string>
+    <string name="help_faq_delay_q">Wat moet ik doen bij vertraging of een gemiste aansluiting?</string>
+    <string name="help_faq_delay_a">Onder Europese reizigersrechten heeft u bij een gemiste overstap door treinvertraging recht op de eerstvolgende beschikbare trein naar uw bestemming bij dezelfde vervoerder of kunt u uw vertragingsbewijs tonen.</string>
+    <string name="help_faq_offline_q">Kan ik Voyager onderweg offline gebruiken?</string>
+    <string name="help_faq_offline_a">Ja! Voyager slaat uw opgeslagen reizen, routes en OpenStreetMap-kaarten automatisch op voor gebruik zonder internetverbinding.</string>
+<string name="offline_download_all_regions">Alle regio\'s downloaden</string>
+    <string name="offline_storage_used">Gebruikte opslagruimte</string>
+    <string name="offline_available_maps">OFFLINE KAARTPAKKETTEN</string>
+    <string name="offline_western_europe">West-Europa (FR, DE, NL, BE, CH, AT)</string>
+    <string name="offline_southern_europe">Zuid-Europa (ES, IT, PT)</string>
+    <string name="offline_eastern_europe">Centraal- &amp; Oost-Europa (PL, CZ, HU, HR)</string>
+    <string name="offline_nordics">Noordse landen (SE, NO, DK, FI)</string>
+    <string name="offline_status_downloaded">Gedownload</string>
+    <string name="offline_status_download">Downloaden</string>
+    <string name="offline_clear_all_data">Alle offline gegevens wissen</string>
+    <string name="pass_active_pass_header">ACTIEVE DISCOVEREU-PAS</string>
+    <string name="pass_pass_type_title">DISCOVEREU JONGERENPAS</string>
+    <string name="pass_travel_days_metric">Reisdagen</string>
+    <string name="pass_countries_metric">Landen</string>
+    <string name="pass_inbound_outbound_metric">Heenreis / Terugreis</string>
+    <string name="pass_inbound_outbound_available">2 / 2 Beschikbaar</string>
+    <string name="pass_configuration_header">PASCONFIGURATIE</string>
+    <string name="pass_select_program">Pasprogramma selecteren</string>
+    <string name="pass_confirm_details">Pasdetails bevestigen</string>
+    <string name="stat_hero_journeys_scheduled_one">%1$d reis gepland</string>
+    <string name="stat_hero_journeys_scheduled_other">%1$d reizen gepland</string>
+    <string name="date_picker_header">VERTREKDATUM</string>
+    <string name="date_picker_confirm">Datum bevestigen</string>
+    <string name="time_picker_header">VERTREKTIJD</string>
+    <string name="time_picker_confirm">Tijd bevestigen</string>
+    <string name="date_shortcut_today">Vandaag</string>
+    <string name="date_shortcut_tomorrow">Morgen</string>
+    <string name="date_shortcut_plus_2">+2 Dagen</string>
+    <string name="date_shortcut_next_week">Volgende wk</string>
+    <string name="time_shortcut_now">Nu</string>
+    <string name="date_relative_yesterday">Gisteren</string>
+    <string name="date_relative_in_days">Over %1$d dagen</string>
+    <string name="date_relative_days_ago">%1$d dagen geleden</string>
+    <string name="time_period_morning">Ochtendvertrek</string>
+    <string name="time_period_afternoon">Middagvertrek</string>
+    <string name="time_period_evening">Avondvertrek</string>
+    <string name="time_period_night">Nachtvertrek</string>
+    <string name="date_prev_month">Vorige maand</string>
+    <string name="date_next_month">Volgende maand</string>
+    <string name="country_picker_badge">DISCOVEREU-WOONPLAATS</string>
+    <string name="country_picker_subtitle">Selecteer je thuisland voor pasgeschiktheid en reisregels</string>
+    <string name="country_picker_search_placeholder">Zoek land of code…</string>
+    <string name="country_picker_clear_search">Zoekopdracht wissen</string>
+    <string name="country_picker_no_results">Geen overeenkomend land gevonden</string>
+    <string name="profile_select_country">Selecteer land van verblijf</string>
+    <string name="leg_direction">Richting: %1$s</string>
+    <string name="reservation_status_required">Zitplaatsreservering verplicht</string>
+    <string name="reservation_status_recommended">Zitplaatsreservering aanbevolen</string>
+    <string name="reservation_status_optional">Zitplaatsreservering optioneel</string>
+    <string name="reservation_status_none">Geen reservering nodig</string>
+    <string name="offline_storage_pref_header">DOWNLOAD- EN SYNCHRONISATIEVOORKEUREN</string>
+    <string name="offline_auto_cache_maps">Opgeslagen reiskaarten automatisch cachen</string>
+    <string name="offline_auto_cache_maps_desc">Kaarttegels automatisch opslaan voor offline navigatie langs je route</string>
+    <string name="offline_wifi_only">Alleen downloaden via wifi</string>
+    <string name="offline_wifi_only_desc">Bespaar mobiele roaminggegevens tijdens internationale reizen door Europa</string>
+    <string name="offline_cache_cleared">Cache gewist</string>
+    <string name="pass_status_header">PASSTATUS</string>
+    <string name="pass_status_active">Actief • Geldig in 33 landen</string>
+</resources>

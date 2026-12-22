@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Grand Vitesse Brand Colors -->
+    <color name="brand_orange">#FF5C39</color>
+    <color name="brand_orange_dark">#E8481F</color>
+    <color name="brand_teal">#2DD4BF</color>
+    <color name="brand_dark_base">#0B0E14</color>
+    <color name="brand_light_base">#FAFAF9</color>
+
+    <!-- Legacy compatibility tokens redirected to brand -->
+    <color name="purple_200">#FF8C6E</color>
+    <color name="purple_500">#FF5C39</color>
+    <color name="purple_700">#E8481F</color>
+    <color name="teal_200">#2DD4BF</color>
+    <color name="teal_700">#0F766E</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

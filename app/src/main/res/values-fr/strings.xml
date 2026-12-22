@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voyager</string>
+
+    <!-- Navigation -->
+    <string name="nav_search">Recherche</string>
+    <string name="nav_planner">Planificateur</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home / Search Hero -->
+    <string name="home_title">Voyager</string>
+    <string name="home_subtitle">Planifiez votre aventure ferroviaire européenne</string>
+    <string name="search_from_label">Départ</string>
+    <string name="search_from_placeholder">D\'où partez-vous ?</string>
+    <string name="search_to_label">Arrivée</string>
+    <string name="search_to_placeholder">Où allez-vous ?</string>
+    <string name="search_swap_description">Inverser le départ et la destination</string>
+    <string name="search_plan_journey">Planifier l\'itinéraire</string>
+    <string name="search_mode_train">Train</string>
+    <string name="search_mode_bus">Bus</string>
+    <string name="search_find_trains">Trouver des trains</string>
+    <string name="search_find_buses">Trouver des bus</string>
+    <string name="bus_price_from">À partir de %1$.2f €</string>
+    <string name="bus_price_book_flixbus">Réserver sur Flixbus • %1$.2f €</string>
+    <string name="bus_price_fetching">Recherche du prix…</string>
+    <string name="bus_price_check_flixbus">Voir prix sur Flixbus</string>
+    <string name="search_select_date">Sélectionner la date</string>
+    <string name="search_select_time">Sélectionner l\'heure</string>
+    <string name="search_plan_your_journey">Planifiez votre voyage</string>
+    <string name="search_empty_title">Où allons-nous ?</string>
+    <string name="search_empty_subtitle">Recherchez parmi des milliers de lignes de train et de bus européennes</string>
+
+    <!-- Journey Results -->
+    <string name="results_origin_default">Origine</string>
+    <string name="results_destination_default">Destination</string>
+    <string name="results_no_journeys_title">Aucun itinéraire trouvé</string>
+    <string name="results_no_journeys_subtitle">Essayez de modifier vos critères de recherche ou une autre date.</string>
+    <string name="results_modify_search">Modifier la recherche</string>
+    <string name="results_error_title">Une erreur est survenue</string>
+    <string name="results_retry">Réessayer</string>
+    <string name="results_view_details">Voir les détails</string>
+    <string name="results_direct">Direct</string>
+    <string name="results_transfer_count">%1$d correspondance</string>
+    <string name="results_transfers_count">%1$d correspondances</string>
+    <string name="results_next_day">+1</string>
+    <string name="results_journey_description">%1$s, départ à %2$s de %3$s, arrivée à %4$s %5$s, %6$s</string>
+
+    <!-- Journey Details -->
+    <string name="details_title">Détails du voyage</string>
+    <string name="details_list">Liste</string>
+    <string name="details_map">Carte</string>
+    <string name="details_departure">Départ</string>
+    <string name="details_arrival">Arrivée</string>
+    <string name="details_transfer">Correspondance · %1$s</string>
+    <string name="details_tight_transfer">Correspondance courte · %1$s</string>
+    <string name="details_show_stops">Afficher %1$d arrêts</string>
+    <string name="details_hide_stops">Masquer les arrêts</string>
+    <string name="details_direction">Direction : %1$s</string>
+    <string name="details_no_journey">Aucun voyage sélectionné</string>
+    <string name="details_save_to_trip">Enregistrer dans le voyage</string>
+    <string name="details_map_unavailable">Données de carte indisponibles</string>
+    <string name="details_map_unavailable_desc">Les coordonnées ne sont pas disponibles pour ce trajet.</string>
+    <string name="details_summary_route">%1$s → %2$s</string>
+    <string name="details_book_on_flixbus">Réserver sur FlixBus</string>
+    <string name="details_book_now">Réserver le billet</string>
+
+    <!-- Planner & Trips -->
+    <string name="planner_title">Planificateur</string>
+    <string name="planner_my_trips">Mes voyages</string>
+    <string name="planner_discovereu_pass">Pass DiscoverEU</string>
+    <string name="planner_travel_days_used">Jours de voyage utilisés</string>
+    <string name="planner_days_format">%1$d sur %2$d jours</string>
+    <string name="planner_countries_visited">Pays visités</string>
+    <string name="planner_create_trip">Créer un voyage</string>
+    <string name="planner_new_trip">Nouveau voyage</string>
+    <string name="planner_trip_name">Nom du voyage</string>
+    <string name="planner_trip_name_placeholder">ex. Tour d\'Europe d\'été</string>
+    <string name="planner_choose_emoji">Choisir un emoji</string>
+    <string name="planner_empty_trips_title">Aucun voyage planifié</string>
+    <string name="planner_empty_trips_subtitle">Commencez à planifier votre première aventure européenne !</string>
+    <string name="planner_delete_trip_title">Supprimer le voyage</string>
+    <string name="planner_delete_trip_confirm">Voulez-vous vraiment supprimer ce voyage et ses trajets enregistrés ?</string>
+    <string name="trip_details_title">Détails du voyage</string>
+    <string name="trip_details_journeys">Trajets</string>
+    <string name="trip_details_empty">Aucun trajet ajouté pour le moment.</string>
+    <string name="trip_details_empty_hint">Recherchez des trains et enregistrez vos trajets ici !</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_screen_title">Profil et Paramètres</string>
+    <string name="profile_edit_title">Modifier le Profil</string>
+    <string name="profile_guest_title">Voyageur invité</string>
+    <string name="profile_guest_subtitle">Appuyez pour vous connecter et synchroniser vos voyages</string>
+    <string name="profile_default_user">Voyageur DiscoverEU</string>
+    <string name="profile_default_pass">Pass Global • 7 Jours en 1 Mois</string>
+    <string name="profile_full_name">Nom complet</string>
+    <string name="profile_country">Pays de résidence</string>
+    <string name="profile_pass_type">Type de Pass</string>
+    <string name="profile_pass_number">Numéro de Pass</string>
+    <string name="profile_save_changes">Enregistrer les modifications</string>
+    <string name="profile_save_success">Profil mis à jour avec succès !</string>
+    <string name="profile_save_error">Échec de la mise à jour du profil</string>
+    <string name="profile_email_provider_notice">L\'adresse e-mail est gérée par votre fournisseur de connexion</string>
+
+    <!-- Settings Sections -->
+    <string name="section_preferences">Préférences</string>
+    <string name="setting_theme">Thème</string>
+    <string name="setting_theme_subtitle">Sombre, Clair ou Par défaut du système</string>
+    <string name="setting_language">Langue</string>
+    <string name="setting_language_subtitle">Choisissez votre langue préférée</string>
+
+    <!-- Travel Routing Section -->
+    <string name="section_travel_routing">Itinéraire &amp; Préférences</string>
+    <string name="setting_travel_routing_summary">Réservations, correspondances et format horaire</string>
+    <string name="setting_avoid_reservations">Éviter les réservations de siège</string>
+    <string name="setting_avoid_reservations_subtitle">Privilégier les trains régionaux et sans réservation</string>
+    <string name="setting_relaxed_transfers">Correspondances détendues</string>
+    <string name="setting_relaxed_transfers_subtitle">Privilégier un temps de correspondance plus long (&gt; 15 min)</string>
+    <string name="setting_time_format_24h">Format 24 Heures</string>
+    <string name="setting_time_format_24h_subtitle">Afficher les horaires au format européen 24h</string>
+    <string name="setting_push_notifications">Rappels &amp; Alertes de voyage</string>
+    <string name="setting_push_notifications_subtitle">Notification avant départ et changement de quai</string>
+
+    <!-- Travel Settings Section -->
+    <string name="section_travel">Paramètres de voyage</string>
+    <string name="setting_pass_details">Détails du Pass</string>
+    <string name="setting_pass_subtitle">Configuration DiscoverEU Global Pass</string>
+    <string name="setting_offline">Données et cartes hors ligne</string>
+    <string name="setting_offline_subtitle">Gérer les itinéraires et données hors ligne</string>
+
+    <!-- Support & About Section -->
+    <string name="section_support">Assistance &amp; À propos</string>
+    <string name="setting_help">Centre d\'aide</string>
+    <string name="setting_help_subtitle">FAQ, règles ferroviaires &amp; support</string>
+    <string name="setting_about">À propos de Voyager</string>
+    <string name="setting_about_subtitle">Version 1.0.0 • Compagnon DiscoverEU</string>
+    <string name="section_account">Compte</string>
+    <string name="action_sign_in">Se connecter / S\'inscrire</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="sign_out_confirm_title">Déconnexion</string>
+    <string name="sign_out_confirm_desc">Voulez-vous vraiment vous déconnecter ? Vos voyages restent en sécurité dans le cloud.</string>
+
+    <!-- Language Settings -->
+    <string name="language_title">Langue</string>
+    <string name="language_select_header">CHOISIR LA LANGUE</string>
+    <string name="language_system_default">Par défaut du système</string>
+    <string name="language_system_default_subtitle">Suit la langue configurée sur votre appareil</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_screen_title">Thème et Apparence</string>
+    <string name="theme_appearance_header">MODE D\'APPARENCE</string>
+    <string name="theme_system">Par défaut du système</string>
+    <string name="theme_system_subtitle">Suit les paramètres du système de votre appareil</string>
+    <string name="theme_light">Mode clair</string>
+    <string name="theme_light_subtitle">Esthétique lumineuse et contrastée</string>
+    <string name="theme_dark">Mode sombre</string>
+    <string name="theme_dark_subtitle">Palette sombre et minimaliste</string>
+    <string name="theme_oled_black">Noir absolu OLED</string>
+    <string name="theme_oled_black_subtitle">Surfaces noires pures pour économiser la batterie sur écran AMOLED</string>
+
+    <!-- Pass Settings -->
+    <string name="pass_screen_title">Détails du Pass</string>
+    <string name="pass_type_header">TYPE DE PASS</string>
+    <string name="pass_duration_header">PÉRIODE DE VALIDITÉ</string>
+
+    <!-- Offline Settings -->
+    <string name="offline_screen_title">Données et cartes hors ligne</string>
+    <string name="offline_storage_header">STOCKAGE HORS LIGNE</string>
+    <string name="offline_cached_routes">Horaires et itinéraires en cache</string>
+    <string name="offline_cached_tiles">Tuiles cartographiques téléchargées</string>
+    <string name="offline_clear_cache">Vider le cache hors ligne</string>
+
+    <!-- Help Center -->
+    <string name="help_screen_title">Centre d\'aide</string>
+    <string name="help_faq_header">FOIRE AUX QUESTIONS</string>
+    <string name="help_faq_1_q">Dois-je réserver des places assises ?</string>
+    <string name="help_faq_1_a">Les trains à grande vitesse (TGV, Eurostar, Frecciarossa) nécessitent une réservation obligatoire. Les trains régionaux n\'en ont généralement pas besoin.</string>
+    <string name="help_faq_2_q">Comment fonctionnent les jours de voyage ?</string>
+    <string name="help_faq_2_a">Un jour de voyage dure de 00h00 à 23h59 CET. Vous pouvez prendre autant de trains que souhaité ce jour-là.</string>
+    <string name="help_faq_3_q">Puis-je voyager dans mon pays de résidence ?</string>
+    <string name="help_faq_3_a">Vous avez droit à un trajet aller et un trajet retour dans votre pays de résidence.</string>
+    <string name="help_contact_support">Contacter le support</string>
+
+    <!-- About -->
+    <string name="about_screen_title">À propos de Voyager</string>
+    <string name="about_tagline">Votre planificateur moderne de voyages en train en Europe</string>
+    <string name="about_discovereu_credit">Conçu avec passion pour les voyageurs DiscoverEU à travers l\'Europe.</string>
+    <string name="about_version">Version 1.0.0 (Build 100)</string>
+    <string name="about_open_source">Licences Open Source</string>
+    <string name="about_terms">Conditions d\'utilisation</string>
+    <string name="about_privacy">Politique de confidentialité</string>
+
+    <!-- Auth / Onboarding -->
+    <string name="auth_sign_in">Se connecter</string>
+    <string name="auth_create_account">Créer un compte</string>
+    <string name="auth_welcome">Bienvenue sur Voyager</string>
+    <string name="auth_welcome_subtitle">Votre passeport pour vos aventures ferroviaires européennes</string>
+    <string name="auth_full_name">Nom complet</string>
+    <string name="auth_email">Adresse e-mail</string>
+    <string name="auth_password">Mot de passe</string>
+    <string name="auth_forgot_password">Mot de passe oublié ?</string>
+    <string name="auth_reset_sent">E-mail de réinitialisation envoyé ! Vérifiez votre boîte de réception.</string>
+    <string name="auth_or_continue_with">OU CONTINUER AVEC</string>
+    <string name="auth_continue_guest">Continuer en tant qu\'invité →</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_facebook">Facebook</string>
+    <string name="auth_error_missing_fields">Veuillez entrer votre e-mail et votre mot de passe</string>
+    <string name="auth_error_fill_all">Veuillez remplir tous les champs</string>
+    <string name="auth_error_password_length">Le mot de passe doit contenir au moins 6 caractères</string>
+
+    <!-- Common -->
+    <string name="navigate_back">Retour</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_close">Fermer</string>
+    <string name="select_time_title">Sélectionner l\'heure</string>
+    <string name="zoom_in">Zoomer</string>
+    <string name="zoom_out">Dézoomer</string>
+    <string name="fit_route">Ajuster l\'itinéraire</string>
+    <string name="loading">Chargement…</string>
+
+    <!-- Added Localizations -->
+    <string name="badge_fastest">Le plus rapide</string>
+    <string name="badge_fewest_transfers">Moins de correspondances</string>
+    <string name="badge_best_value">Meilleur prix</string>
+    <string name="trip_next_up">PROCHAIN DÉPART</string>
+    <string name="stat_hero_days_label">JOURS AVANT DÉPART</string>
+<string name="stat_hero_today">AUJOURD\'HUI</string>
+    <string name="stat_hero_departing">EN DÉPART</string>
+    <string name="stat_hero_saved_trips">VOYAGES ENREGISTRÉS</string>
+    <string name="stat_hero_saved_trip">VOYAGE ENREGISTRÉ</string>
+    <string name="stat_hero_next_trip_prefix">Suivant : %1$s</string>
+    <string name="stat_hero_badge_soon">BIENTÔT</string>
+    <string name="home_popular_getaways">ESCAPADES POPULAIRES</string>
+    <string name="home_where_to_next">Où partons-nous ?</string>
+    <string name="home_curated_subtitle">Itinéraires panoramiques et escapades européennes</string>
+    <string name="home_category_all">Tous</string>
+    <string name="home_category_scenic_alps">Alpes Panoramiques</string>
+    <string name="home_category_high_speed">Grande Vitesse</string>
+    <string name="home_category_coastal_epic">Côtes &amp; Épopées</string>
+    <string name="home_tag_epic_route">Route Épique</string>
+    <string name="home_from_departure">DE • DÉPART</string>
+    <string name="home_to_destination">À • DESTINATION</string>
+    <string name="home_locating_stations">Recherche des gares…</string>
+    <string name="home_search_journeys">Rechercher des trajets</string>
+    <string name="home_clear_origin">Effacer le départ</string>
+    <string name="home_clear_destination">Effacer la destination</string>
+    <string name="theme_studio_title">Studio de Thèmes</string>
+    <string name="theme_studio_subtitle">Apparence &amp; Accents Ferroviaires</string>
+    <string name="theme_live_preview">APERÇU EN DIRECT</string>
+    <string name="theme_surface_mode_header">MODE DE SURFACE</string>
+<string name="theme_accent_gradient_header">DÉGRADÉS D\'ACCENT</string>
+    <string name="theme_surface_light">Clair</string>
+    <string name="theme_surface_charcoal">Anthracite</string>
+    <string name="theme_surface_oled_black">Noir OLED</string>
+    <string name="theme_preview_book">Réserver</string>
+    <string name="theme_preview_route">Grenoble  →  Milano</string>
+    <string name="theme_preview_details">4h 12m · Direct TGV INOUI</string>
+<string name="theme_accent_autumn_sunset">Coucher d\'automne</string>
+    <string name="theme_accent_autumn_sunset_desc">Braise orange chaude à ambre doré</string>
+    <string name="theme_accent_bernina_crimson">Pourpre du Bernina</string>
+    <string name="theme_accent_bernina_crimson_desc">Rubis alpin suisse à rouge corail</string>
+    <string name="theme_accent_nightjet_violet">Violet Nightjet</string>
+    <string name="theme_accent_nightjet_violet_desc">Magenta électrique à violet-indigo lumineux</string>
+    <string name="theme_accent_alpine_emerald">Émeraude Alpine</string>
+    <string name="theme_accent_alpine_emerald_desc">Émeraude forestière à menthe éclatante</string>
+    <string name="theme_accent_eurostar_cobalt">Cobalt Eurostar</string>
+    <string name="theme_accent_eurostar_cobalt_desc">Cobalt royal à cyan électrique</string>
+    <string name="theme_accent_riviera_rose">Rose Riviera</string>
+    <string name="theme_accent_riviera_rose_desc">Corail méditerranéen à rose flamant</string>
+    <string name="theme_accent_nordic_aurora">Aurore Nordique</string>
+    <string name="theme_accent_nordic_aurora_desc">Indigo crépusculaire à sarcelle boréale</string>
+    <string name="theme_accent_golden_express">Golden Express</string>
+    <string name="theme_accent_golden_express_desc">Or ambré à miel ensoleillé</string>
+    <string name="theme_accent_material_you">Material You</string>
+    <string name="theme_accent_material_you_desc">Palette dynamique du système</string>
+    <string name="trip_not_found">Voyage introuvable</string>
+    <string name="trip_go_back">Retour</string>
+    <string name="trip_saved_journey_details_subtitle">Détails des trajets enregistrés</string>
+    <string name="trip_saved_journeys_header">TRAJETS ENREGISTRÉS (%1$d)</string>
+<string name="trip_empty_journeys_title">Aucun trajet dans ce voyage pour l\'instant</string>
+<string name="trip_empty_journeys_subtitle">Recherchez et planifiez des trajets en train depuis l\'accueil, puis enregistrez-les dans « %1$s ».</string>
+    <string name="trip_journey_removed">Trajet retiré de %1$s</string>
+    <string name="trip_undo">Annuler</string>
+    <string name="trip_swipe_remove">Supprimer</string>
+    <string name="trip_delete_dialog_title">Supprimer le voyage</string>
+    <string name="trip_delete_dialog_confirm">Voulez-vous vraiment supprimer « %1$s » et tous ses trajets enregistrés ?</string>
+    <string name="planner_upcoming_section">À VENIR</string>
+    <string name="planner_past_trips_section">VOYAGES PASSÉS</string>
+    <string name="planner_adventure_prompt_title">Prêt pour votre prochaine aventure ?</string>
+    <string name="planner_adventure_prompt_subtitle">Explorez des itinéraires ferroviaires à travers 33 pays européens</string>
+    <string name="planner_plan_new_journey">Planifier un nouveau trajet</string>
+    <string name="summary_journeys_one">%1$d Trajet</string>
+    <string name="summary_journeys_other">%1$d Trajets</string>
+    <string name="summary_days_one">%1$d Jour</string>
+    <string name="summary_days_other">%1$d Jours</string>
+<string name="summary_no_journeys_yet">Aucun trajet pour l\'instant</string>
+    <string name="summary_saved_journeys_count_one">%1$d Trajet enregistré · %2$s</string>
+    <string name="summary_saved_journeys_count_other">%1$d Trajets enregistrés · %2$s</string>
+    <string name="summary_no_saved_journeys_tap">Aucun trajet enregistré — appuyez pour ajouter des billets</string>
+    <string name="map_my_travel_map">Ma carte de voyage européenne</string>
+    <string name="map_journeys_count_one">· 1 trajet</string>
+    <string name="map_journeys_count_other">· %1$d trajets</string>
+    <string name="map_no_saved_journeys_title">Aucun trajet sur la carte</string>
+    <string name="map_no_saved_journeys_desc">Enregistrez des trajets ferroviaires pour visualiser votre réseau de voyage européen ici.</string>
+    <string name="map_marker_departure">Départ : %1$s</string>
+    <string name="map_marker_stop">Arrêt : %1$s</string>
+    <string name="map_marker_transfer">Correspondance : %1$s</string>
+    <string name="map_marker_destination">Destination : %1$s</string>
+    <string name="sort_earliest">Le plus tôt</string>
+    <string name="results_update_results">Mettre à jour</string>
+    <string name="action_done">Terminé</string>
+    <string name="action_edit">Modifier</string>
+    <string name="journey_direct">Direct</string>
+    <string name="journey_transfer_one">1 correspondance</string>
+    <string name="journey_transfer_other">%1$d correspondances</string>
+    <string name="details_book_on_itabus">Réserver sur Itabus</string>
+    <string name="details_book_on_regiojet">Réserver sur RegioJet</string>
+    <string name="dialog_trip_name">Nom du voyage</string>
+<string name="dialog_trip_name_placeholder">ex. EuroTrip d\'été</string>
+    <string name="dialog_create_trip">Créer</string>
+    <string name="dialog_create_new_trip">Créer un voyage</string>
+    <string name="about_version_desc">Version 1.0.0 • Compagnon DiscoverEU</string>
+<string name="about_app_description">Un planificateur d\'itinéraires ferroviaires européens épuré, conçu pour les voyageurs de nouvelle génération.</string>
+<string name="about_powered_by_open_data">PROPULSÉ PAR L\'OPEN DATA</string>
+    <string name="about_transitous_title">Transitous &amp; MOTIS</string>
+<string name="about_transitous_desc">Moteur libre de calcul d\'itinéraires de transport paneuropéen</string>
+    <string name="about_osm_title">Contributeurs OpenStreetMap</string>
+    <string name="about_osm_desc">Cartographie libre et données géographiques communautaires</string>
+    <string name="about_wikimedia_title">Fondation Wikimedia</string>
+    <string name="about_wikimedia_desc">Photographies libres de monuments via Wikipédia &amp; Commons</string>
+    <string name="about_made_with_love">Fait avec ❤️ pour les voyageurs ferroviaires européens</string>
+    <string name="help_faq_delay_q">Que faire si ma correspondance est retardée ou manquée ?</string>
+<string name="help_faq_delay_a">Selon les droits des passagers européens, en cas de retard ferroviaire causant la perte d\'une correspondance, vous avez le droit d\'emprunter le prochain train disponible vers votre destination avec la même compagnie ferroviaire ou de présenter votre justificatif au contrôleur.</string>
+    <string name="help_faq_offline_q">Puis-je utiliser Voyager hors ligne en voyage ?</string>
+<string name="help_faq_offline_a">Oui ! Voyager met automatiquement en cache vos trajets sauvegardés, les tracés d\'itinéraires et les tuiles de carte pour vous permettre de naviguer même sans connexion Internet.</string>
+    <string name="offline_download_all_regions">Télécharger toutes les régions</string>
+    <string name="offline_storage_used">Espace utilisé</string>
+    <string name="offline_available_maps">PACKS DE CARTES HORS LIGNE</string>
+    <string name="offline_western_europe">Europe occidentale (FR, DE, NL, BE, CH, AT)</string>
+    <string name="offline_southern_europe">Europe du Sud (ES, IT, PT)</string>
+    <string name="offline_eastern_europe">Europe centrale &amp; orientale (PL, CZ, HU, HR)</string>
+    <string name="offline_nordics">Pays nordiques (SE, NO, DK, FI)</string>
+    <string name="offline_status_downloaded">Téléchargé</string>
+    <string name="offline_status_download">Télécharger</string>
+    <string name="offline_clear_all_data">Effacer toutes les données hors ligne</string>
+    <string name="pass_active_pass_header">PASS DISCOVEREU ACTIF</string>
+    <string name="pass_pass_type_title">PASS JEUNE DISCOVEREU</string>
+    <string name="pass_travel_days_metric">Jours de voyage</string>
+    <string name="pass_countries_metric">Pays</string>
+    <string name="pass_inbound_outbound_metric">Sortie / Retour</string>
+    <string name="pass_inbound_outbound_available">2 / 2 Disponibles</string>
+    <string name="pass_configuration_header">CONFIGURATION DU PASS</string>
+    <string name="pass_select_program">Sélectionner le programme</string>
+    <string name="pass_confirm_details">Confirmer les détails du pass</string>
+    <string name="stat_hero_journeys_scheduled_one">%1$d trajet programmé</string>
+    <string name="stat_hero_journeys_scheduled_other">%1$d trajets programmés</string>
+    <string name="date_picker_header">DATE DE DÉPART</string>
+    <string name="date_picker_confirm">Confirmer la date</string>
+    <string name="time_picker_header">HEURE DE DÉPART</string>
+    <string name="time_picker_confirm">Confirmer l\'heure</string>
+    <string name="date_shortcut_today">Aujourd\'hui</string>
+    <string name="date_shortcut_tomorrow">Demain</string>
+    <string name="date_shortcut_plus_2">+2 Jours</string>
+    <string name="date_shortcut_next_week">Sem. proch.</string>
+    <string name="time_shortcut_now">Maintenant</string>
+    <string name="date_relative_yesterday">Hier</string>
+    <string name="date_relative_in_days">Dans %1$d jours</string>
+    <string name="date_relative_days_ago">Il y a %1$d jours</string>
+    <string name="time_period_morning">Départ le matin</string>
+    <string name="time_period_afternoon">Départ l\'après-midi</string>
+    <string name="time_period_evening">Départ en soirée</string>
+    <string name="time_period_night">Départ de nuit</string>
+    <string name="date_prev_month">Mois précédent</string>
+    <string name="date_next_month">Mois suivant</string>
+    <string name="country_picker_badge">RÉSIDENCE DISCOVEREU</string>
+    <string name="country_picker_subtitle">Sélectionnez votre pays de résidence pour l\'éligibilité au pass et les règles de trajet</string>
+    <string name="country_picker_search_placeholder">Rechercher un pays ou un code…</string>
+    <string name="country_picker_clear_search">Effacer la recherche</string>
+    <string name="country_picker_no_results">Aucun pays correspondant trouvé</string>
+    <string name="profile_select_country">Sélectionnez le pays de résidence</string>
+    <string name="leg_direction">Direction : %1$s</string>
+    <string name="reservation_status_required">Réservation de siège obligatoire</string>
+    <string name="reservation_status_recommended">Réservation de siège recommandée</string>
+    <string name="reservation_status_optional">Réservation de siège facultative</string>
+    <string name="reservation_status_none">Aucune réservation nécessaire</string>
+    <string name="offline_storage_pref_header">PRÉFÉRENCES DE TÉLÉCHARGEMENT &amp; SYNCHRO</string>
+    <string name="offline_auto_cache_maps">Mise en cache automatique des cartes de voyages</string>
+    <string name="offline_auto_cache_maps_desc">Enregistrer automatiquement les tuiles de carte pour la navigation hors ligne sur votre itinéraire</string>
+    <string name="offline_wifi_only">Télécharger uniquement via Wi-Fi</string>
+    <string name="offline_wifi_only_desc">Économisez vos données d\'itinérance mobile lors de vos voyages à travers l\'Europe</string>
+    <string name="offline_cache_cleared">Cache effacé</string>
+    <string name="pass_status_header">STATUT DU PASS</string>
+    <string name="pass_status_active">Actif • Valable dans 33 pays</string>
+</resources>
