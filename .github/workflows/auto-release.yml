@@ -1,0 +1,38 @@
+name: Otomatik Android Build ve Sürüm
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodları Çek
+        uses: actions/checkout@v4
+
+      - name: JDK 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle Önbelleğini Aktifleştir
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Firebase Yapılandırmasını Ekle
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -d > app/google-services.json
+
+      - name: Debug APK Derle
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: GitHub Releases Üzerinde Yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "Voyager Deneme Sürümü #${{ github.run_number }}"
+          body: "Otomatik oluşturulan sürüm. Değişiklik: ${{ github.event.head_commit.message }}"
+          files: app/build/outputs/apk/debug/app-debug.apk
