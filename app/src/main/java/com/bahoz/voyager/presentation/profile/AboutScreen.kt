@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Train
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -67,21 +66,10 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.xl)
         ) {
             // App Branding Hero
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(VoyagerTokens.Radius.xl))
-                    .background(palette.surface.sunken)
-                    .border(1.dp, palette.border.subtle, RoundedCornerShape(VoyagerTokens.Radius.xl)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Train,
-                    contentDescription = "Voyager Logo",
-                    tint = palette.brand.c500,
-                    modifier = Modifier.size(42.dp)
-                )
-            }
+            com.bahoz.voyager.presentation.components.VoyagerAppLogo(
+                size = 84.dp,
+                cornerRadius = VoyagerTokens.Radius.xl
+            )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
