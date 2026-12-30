@@ -17,10 +17,8 @@ import com.bahoz.voyager.domain.models.AuthState
 import com.bahoz.voyager.domain.models.AuthUser
 import com.bahoz.voyager.domain.repository.AuthRepository
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -31,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 
 data class AuthUiState(
@@ -153,24 +150,7 @@ class AuthViewModel @Inject constructor(
                 val credentialManager = CredentialManager.create(activityContext)
                 val serverClientId = activityContext.getString(R.string.default_web_client_id)
 
-                val response = try {
-                    val googleIdOption = GetGoogleIdOption.Builder()
-                        .setFilterByAuthorizedAccounts(false)
-                        .setServerClientId(serverClientId)
-                        .setAutoSelectEnabled(false)
-                        .build()
-
-                    val request = GetCredentialRequest.Builder()
-                        .addCredentialOption(googleIdOption)
-                        .build()
-
-                    withTimeout(12_000L) {
-                        credentialManager.getCredential(context = activityContext, request = request)
-                    }
-                } catch (e: Exception) {
-                    if (e is GetCredentialCancellationException) throw e
-                    // Fallback: Klasik Google ile Giriş ekranını zorla aç
-                    val googleIdOption = GetGoogleIdOption.Builder()
+                val googleIdOption = GetGoogleIdOption.Builder()
                     .setFilterByAuthorizedAccounts(false)
                     .setServerClientId(serverClientId)
                     .setAutoSelectEnabled(false)
@@ -202,8 +182,6 @@ class AuthViewModel @Inject constructor(
                 }
             } catch (e: GetCredentialCancellationException) {
                 _uiState.update { it.copy(isLoading = false) }
-            } catch (e: TimeoutCancellationException) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Google Sign-In timed out. Check Google Play Services.") }
             } catch (e: NoCredentialException) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = "No Google account found on device or SHA-1 mismatch.") }
             } catch (e: GetCredentialException) {
@@ -223,31 +201,34 @@ class AuthViewModel @Inject constructor(
             result.onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-}.onFailure { error ->
-_uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Facebook Sign-In failed") }
-}
-}
-}
-fun continueAsGuest() {
-viewModelScope.launch {
-_uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-val result = authRepository.continueAsGuest()
-result.onSuccess {
-_uiState.update { it.copy(isLoading = false) }
-_events.emit(AuthEvent.Success)
-}.onFailure { error ->
-_uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Guest login failed") }
-}
-}
-}
-fun signOut() {
-viewModelScope.launch {
-authRepository.signOut()
-}
-}
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-is Activity -> this
-is ContextWrapper -> baseContext.findActivity()
-else -> null
-}
+            }.onFailure { error ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Facebook Sign-In failed") }
+            }
+        }
+    }
+
+    fun continueAsGuest() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
+            val result = authRepository.continueAsGuest()
+            result.onSuccess {
+                _uiState.update { it.copy(isLoading = false) }
+                _events.emit(AuthEvent.Success)
+            }.onFailure { error ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Guest login failed") }
+            }
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            authRepository.signOut()
+        }
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
 }
