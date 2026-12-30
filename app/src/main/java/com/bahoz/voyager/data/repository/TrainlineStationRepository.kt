@@ -34,6 +34,7 @@ class TrainlineStationRepository @Inject constructor(
         val longitude: Double,
         val isRootMeta: Boolean,
         val hasUic: Boolean,
+        val isAirport: Boolean,
         val railOpCount: Int,
         val aliases: List<String>,
         val normName: String,
@@ -143,14 +144,14 @@ class TrainlineStationRepository @Inject constructor(
                 while (line != null) {
                     if (line.isNotEmpty()) {
                         val cols = line.split('\t')
-                        if (cols.size >= 11) {
+                        if (cols.size >= 12) {
                             val lat = cols[5].toDoubleOrNull()
                             val lon = cols[6].toDoubleOrNull()
                             if (lat != null && lon != null) {
                                 val id = cols[0]
                                 val name = cols[1]
                                 val isRootMeta = cols[7] == "1"
-                                val aliasCol = cols[10]
+                                val aliasCol = cols[11]
                                 val aliases = if (aliasCol.isEmpty()) {
                                     emptyList()
                                 } else {
@@ -173,6 +174,7 @@ class TrainlineStationRepository @Inject constructor(
                                         longitude = lon,
                                         isRootMeta = isRootMeta,
                                         hasUic = cols[8] == "1",
+                                        isAirport = cols[10] == "1",
                                         railOpCount = cols[9].toIntOrNull() ?: 0,
                                         aliases = aliases,
                                         normName = normalizeForSearch(name),
@@ -273,7 +275,8 @@ class TrainlineStationRepository @Inject constructor(
             isCityGroupHeader = isHeader,
             isChildStation = isChild,
             subtitleLocation = subtitle,
-            alternativeNames = aliases
+            alternativeNames = aliases,
+            isAirport = isAirport
         )
     }
 

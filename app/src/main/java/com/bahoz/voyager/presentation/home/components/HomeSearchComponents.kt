@@ -320,9 +320,10 @@ fun SuggestionsList(
                 station.isChildStation -> {
                     // Child Station: Visually indented to the right under its city header,
                     // displaying only the clean native station name
-                    val stopIcon = when (transitMode) {
-                        TransitMode.BUS -> Icons.Outlined.DirectionsBus
-                        TransitMode.TRAIN -> Icons.Outlined.Train
+                    val stopIcon = when {
+                        station.isAirport -> Icons.Outlined.Flight
+                        transitMode == TransitMode.BUS -> Icons.Outlined.DirectionsBus
+                        else -> Icons.Outlined.Train
                     }
 
                     Row(
@@ -360,9 +361,10 @@ fun SuggestionsList(
                 else -> {
                     // Standalone Single Station: Normal left alignment,
                     // displaying native station name with muted gray subtitle "[CityName], [CountryCode]"
-                    val stopIcon = when (transitMode) {
-                        TransitMode.BUS -> Icons.Outlined.DirectionsBus
-                        TransitMode.TRAIN -> Icons.Outlined.Train
+                    val stopIcon = when {
+                        station.isAirport -> Icons.Outlined.Flight
+                        transitMode == TransitMode.BUS -> Icons.Outlined.DirectionsBus
+                        else -> Icons.Outlined.Train
                     }
 
                     Row(

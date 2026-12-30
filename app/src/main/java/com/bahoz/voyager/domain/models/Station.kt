@@ -12,7 +12,8 @@ data class Station(
     val isCityGroupHeader: Boolean = false,
     val isChildStation: Boolean = false,
     val subtitleLocation: String? = null,
-    val alternativeNames: List<String> = emptyList()
+    val alternativeNames: List<String> = emptyList(),
+    val isAirport: Boolean = false
 ) {
     val country: String?
         get() = countryCode
