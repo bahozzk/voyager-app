@@ -8,7 +8,6 @@ import com.bahoz.voyager.core.utils.StationNameFormatter
 import com.bahoz.voyager.data.remote.FlixbusApiService
 import com.bahoz.voyager.data.remote.RegioJetApiService
 import com.bahoz.voyager.data.remote.TransitousApi
-import com.bahoz.voyager.data.remote.dto.MatchDto
 import com.bahoz.voyager.data.remote.dto.PlanResponseDto
 import com.bahoz.voyager.domain.models.Journey
 import com.bahoz.voyager.domain.models.Leg
@@ -36,7 +35,8 @@ class JourneyRepositoryImpl @Inject constructor(
     private val regioJetApi: RegioJetApiService,
     private val regioJetLocationRepo: RegioJetLocationRepository,
     private val itabusApi: com.bahoz.voyager.data.remote.ItabusApiService,
-    private val itabusLocationRepo: com.bahoz.voyager.data.repository.ItabusLocationRepository
+    private val itabusLocationRepo: com.bahoz.voyager.data.repository.ItabusLocationRepository,
+    private val trainlineStationRepo: TrainlineStationRepository
 ) : JourneyRepository {
 
     private val flixbusCityIdCache = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -152,59 +152,10 @@ class JourneyRepositoryImpl @Inject constructor(
                     emit(Result.success(categorized))
                 }
             } else {
-                Log.d("VoyagerGeocode", "Fetching MOTIS stations for apiQuery='$apiQuery' (rawQuery='$trimmedQuery')")
-                coroutineScope {
-                    val railDeferred = async {
-                        runCatching {
-                            api.geocode(query = apiQuery, type = "STOP", modes = "RAIL")
-                        }.onFailure {
-                            Log.e("VoyagerGeocode", "Transitous geocode with mode=RAIL failed for '$apiQuery'", it)
-                        }.getOrDefault(emptyList())
-                    }
-                    val allDeferred = async {
-                        runCatching {
-                            api.geocode(query = apiQuery, type = "STOP")
-                        }.onFailure {
-                            Log.e("VoyagerGeocode", "Transitous geocode failed for '$apiQuery'", it)
-                        }.getOrDefault(emptyList())
-                    }
-
-                    val initialMatches = (railDeferred.await() + allDeferred.await()).distinctBy { it.id }
-
-                    // If a match has a parent administrative area (adminLevel 7 or 8) different from query,
-                    // fetch parent rail stations so suburban/regional terminals (e.g. Gières -> Grenoble) are discovered
-                    val parentCity = initialMatches
-                        .flatMap { it.areas.orEmpty() }
-                        .firstOrNull { it.adminLevel == 7.0 && !it.name.equals(apiQuery, ignoreCase = true) }
-                        ?.name
-
-                    val parentMatches = if (!parentCity.isNullOrBlank() && parentCity.length >= 3) {
-                        runCatching {
-                            api.geocode(query = parentCity, type = "STOP", modes = "RAIL")
-                        }.getOrDefault(emptyList())
-                    } else emptyList()
-
-                    val allMatches = (initialMatches + parentMatches).distinctBy { it.id }
-                    Log.d("VoyagerGeocode", "Transitous returned ${allMatches.size} combined matches for '$apiQuery'")
-
-                    val rawStations = allMatches
-                        .filter { it.type.equals("STOP", ignoreCase = true) }
-                        .filter { it.isPermissiveRailStop() }
-                        .filter { match ->
-                            val cCode = match.country?.uppercase()
-                            cCode == null || cCode in CityCategorizationEngine.EUROPEAN_COUNTRY_CODES
-                        }
-                        .map { it.toDomain() }
-
-                    Log.d("VoyagerGeocode", "Filtered to ${rawStations.size} permissive rail European stations")
-                    val categorized = CityCategorizationEngine.process(
-                        rawStations = rawStations,
-                        query = trimmedQuery,
-                        transitMode = TransitMode.TRAIN
-                    )
-                    Log.d("VoyagerGeocode", "Categorized into ${categorized.size} stations for UI")
-                    emit(Result.success(categorized))
-                }
+                Log.d("VoyagerGeocode", "Searching local Trainline stations for query='$trimmedQuery'")
+                val stations = trainlineStationRepo.search(query = trimmedQuery, limit = 20)
+                Log.d("VoyagerGeocode", "Trainline returned ${stations.size} stations for '$trimmedQuery'")
+                emit(Result.success(stations))
             }
         } catch (e: CancellationException) {
             throw e
