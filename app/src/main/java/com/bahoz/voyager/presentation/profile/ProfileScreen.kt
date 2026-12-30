@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.bahoz.voyager.R
@@ -156,18 +157,16 @@ fun ProfileScreen(
                     UniformSettingRow(
                         icon = Icons.Outlined.Palette,
                         title = stringResource(R.string.setting_theme),
-                        subtitle = themeSubtitle,
                         onClick = onNavigateToTheme
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = palette.border.subtle.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
+                        modifier = Modifier.padding(start = 66.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.Translate,
                         title = stringResource(R.string.setting_language),
-                        subtitle = stringResource(R.string.setting_language_subtitle),
                         onClick = onNavigateToLanguage
                     )
                 }
@@ -179,18 +178,16 @@ fun ProfileScreen(
                     UniformSettingRow(
                         icon = Icons.AutoMirrored.Outlined.AltRoute,
                         title = stringResource(R.string.section_travel_routing),
-                        subtitle = stringResource(R.string.setting_travel_routing_summary),
                         onClick = onNavigateToTravelRouting
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = palette.border.subtle.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
+                        modifier = Modifier.padding(start = 66.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.CloudDownload,
                         title = stringResource(R.string.setting_offline),
-                        subtitle = stringResource(R.string.setting_offline_subtitle),
                         onClick = onNavigateToOffline
                     )
                 }
@@ -202,18 +199,16 @@ fun ProfileScreen(
                     UniformSettingRow(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
                         title = stringResource(R.string.setting_help),
-                        subtitle = stringResource(R.string.setting_help_subtitle),
                         onClick = onNavigateToHelp
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = palette.border.subtle.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
+                        modifier = Modifier.padding(start = 66.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.Info,
                         title = stringResource(R.string.setting_about),
-                        subtitle = stringResource(R.string.setting_about_subtitle),
                         onClick = onNavigateToAbout
                     )
                 }
@@ -226,7 +221,6 @@ fun ProfileScreen(
                         UniformSettingRow(
                             icon = Icons.AutoMirrored.Outlined.Logout,
                             title = stringResource(R.string.action_sign_out),
-                            subtitle = null,
                             onClick = {
                                 viewModel.signOut()
                                 onNavigateToAuth()
@@ -237,7 +231,6 @@ fun ProfileScreen(
                         UniformSettingRow(
                             icon = Icons.AutoMirrored.Outlined.Login,
                             title = stringResource(R.string.action_sign_in),
-                            subtitle = stringResource(R.string.profile_guest_subtitle),
                             onClick = onNavigateToAuth,
                             isDestructive = false
                         )
@@ -401,7 +394,7 @@ private fun UniformSettingRow(
             // Standardized neutral squircle
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(chipBg)
                     .border(1.dp, chipBorder, RoundedCornerShape(10.dp)),
@@ -415,27 +408,19 @@ private fun UniformSettingRow(
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
-            Column(modifier = Modifier.padding(end = 8.dp)) {
-                Text(
-                    text = title,
-                    style = VoyagerTokens.Type.bodyBold,
-                    color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(1.dp))
-                    Text(
-                        text = subtitle,
-                        style = VoyagerTokens.Type.caption,
-                        color = palette.text.secondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            Text(
+                text = title,
+                style = VoyagerTokens.Type.bodyBold.copy(
+                    fontSize = 15.5.sp,
+                    letterSpacing = 0.15.sp
+                ),
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 8.dp)
+            )
         }
 
         Icon(
