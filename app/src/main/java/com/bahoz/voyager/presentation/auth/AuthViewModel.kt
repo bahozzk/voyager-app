@@ -219,7 +219,6 @@ class AuthViewModel @Inject constructor(
             result.onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-Utilisez le code avec précaution.
 }.onFailure { error ->
 _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Facebook Sign-In failed") }
 }
