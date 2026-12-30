@@ -13,7 +13,7 @@ import com.bahoz.voyager.R
 import com.bahoz.voyager.domain.models.AuthState
 import com.bahoz.voyager.domain.models.AuthUser
 import com.bahoz.voyager.domain.repository.AuthRepository
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -114,11 +114,9 @@ class AuthViewModel @Inject constructor(
             try {
                 val target = activity ?: context
                 val cm = CredentialManager.create(target)
-                val option = GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(target.getString(R.string.default_web_client_id))
-                    .setAutoSelectEnabled(false)
-                    .build()
+                val option = GetSignInWithGoogleOption.Builder(
+                    target.getString(R.string.default_web_client_id)
+                ).build()
                 val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
                 val res = cm.getCredential(target, req)
                 val cred = res.credential
