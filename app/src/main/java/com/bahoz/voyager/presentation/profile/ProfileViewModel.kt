@@ -23,11 +23,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 sealed interface ProfileUiEvent {
     data class ShowMessage(val message: String) : ProfileUiEvent
     data object SaveSuccess : ProfileUiEvent
+    data object AccountDeleted : ProfileUiEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -182,6 +184,25 @@ class ProfileViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             authRepository.signOut()
+        }
+    }
+
+    fun deleteAccount() {
+        val user = firebaseAuth.currentUser ?: return
+        viewModelScope.launch {
+            _isSaving.value = true
+            try {
+                user.delete().await()
+                authRepository.signOut()
+                _isSaving.value = false
+                _uiEvent.emit(ProfileUiEvent.AccountDeleted)
+            } catch (e: com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException) {
+                _isSaving.value = false
+                _uiEvent.emit(ProfileUiEvent.ShowMessage("For security, please sign out and sign in again before deleting your account."))
+            } catch (e: Exception) {
+                _isSaving.value = false
+                _uiEvent.emit(ProfileUiEvent.ShowMessage(e.localizedMessage ?: "Failed to delete account."))
+            }
         }
     }
 }

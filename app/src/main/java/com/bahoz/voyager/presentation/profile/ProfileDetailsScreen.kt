@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +19,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -71,6 +76,7 @@ fun ProfileDetailsScreen(
     var email by remember { mutableStateOf("") }
     var country by remember { mutableStateOf("") }
     var showCountryPicker by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     // Populate initial state from Firestore profile or Auth User
     LaunchedEffect(userProfile, authUser) {
@@ -93,6 +99,9 @@ fun ProfileDetailsScreen(
                     snackbarHostState.showSnackbar(event.message)
                 }
                 is ProfileUiEvent.SaveSuccess -> {
+                    onNavigateBack()
+                }
+                is ProfileUiEvent.AccountDeleted -> {
                     onNavigateBack()
                 }
             }
@@ -287,6 +296,30 @@ fun ProfileDetailsScreen(
                 loading = isSaving,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            // Subtle Delete Account Action
+            if (authUser != null && !authUser.isAnonymous) {
+                TextButton(
+                    onClick = { showDeleteConfirm = true },
+                    enabled = !isSaving,
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Outlined.DeleteOutline,
+                            contentDescription = null,
+                            tint = palette.semantic.dangerFg.copy(alpha = 0.85f),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Delete Account",
+                            style = VoyagerTokens.Type.caption,
+                            color = palette.semantic.dangerFg.copy(alpha = 0.85f)
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -295,6 +328,50 @@ fun ProfileDetailsScreen(
             selectedCountry = country,
             onCountrySelected = { country = it },
             onDismissRequest = { showCountryPicker = false }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            containerColor = palette.bg.elevated,
+            titleContentColor = palette.text.primary,
+            textContentColor = palette.text.secondary,
+            title = {
+                Text(
+                    text = "Delete Account?",
+                    style = VoyagerTokens.Type.h3
+                )
+            },
+            text = {
+                Text(
+                    text = "This action is permanent. Your account and saved travel preferences will be permanently deleted.",
+                    style = VoyagerTokens.Type.body
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        viewModel.deleteAccount()
+                    }
+                ) {
+                    Text(
+                        text = "Delete",
+                        style = VoyagerTokens.Type.bodyBold,
+                        color = palette.semantic.dangerFg
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(
+                        text = "Cancel",
+                        style = VoyagerTokens.Type.body,
+                        color = palette.text.secondary
+                    )
+                }
+            }
         )
     }
 }
