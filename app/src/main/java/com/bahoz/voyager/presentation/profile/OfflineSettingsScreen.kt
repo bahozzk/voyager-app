@@ -86,7 +86,7 @@ fun OfflineSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
@@ -119,6 +119,8 @@ fun OfflineSettingsScreen(
                     }
                     Text(
                         text = if (cacheCleared) "0 MB" else "38.4 MB",
+                        maxLines = 1,
+                        softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
                         color = palette.brand.c500
                     )
@@ -137,7 +139,7 @@ fun OfflineSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
@@ -170,6 +172,8 @@ fun OfflineSettingsScreen(
                     }
                     Text(
                         text = "12.1 MB",
+                        maxLines = 1,
+                        softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
                         color = palette.text.primary
                     )
@@ -188,7 +192,7 @@ fun OfflineSettingsScreen(
                     .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
                             contentDescription = null,

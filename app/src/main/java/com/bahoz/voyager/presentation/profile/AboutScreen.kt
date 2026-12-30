@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -105,7 +106,7 @@ fun AboutScreen(
                     modifier = Modifier.padding(start = 6.dp)
                 )
 
-                VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
+                VoyagerGlassCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), modifier = Modifier.fillMaxWidth()) {
                     AttributionItem(
                         icon = Icons.Outlined.Code,
                         title = stringResource(R.string.about_transitous_title),
@@ -114,7 +115,7 @@ fun AboutScreen(
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = palette.border.subtle,
-                        modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                        modifier = Modifier.padding(start = 52.dp)
                     )
                     AttributionItem(
                         icon = Icons.Outlined.Map,
@@ -124,7 +125,7 @@ fun AboutScreen(
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = palette.border.subtle,
-                        modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                        modifier = Modifier.padding(start = 52.dp)
                     )
                     AttributionItem(
                         icon = Icons.Outlined.PhotoCamera,
@@ -161,9 +162,9 @@ private fun AttributionItem(
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(10.dp))
                 .background(palette.surface.sunken)
-                .border(1.dp, palette.border.subtle, CircleShape),
+                .border(1.dp, palette.border.subtle, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
