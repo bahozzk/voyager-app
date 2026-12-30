@@ -4,9 +4,6 @@
 
     <!-- Auth & Social Sign-In Config -->
     <string name="default_web_client_id">460351744370-ehj7nk21fk2tuqj9o679akpn1f6rdnmq.apps.googleusercontent.com</string>
-    <string name="facebook_app_id">3706538059487602</string>
-    <string name="facebook_client_token">4af172328ed563baa1a3dac9d11cac0c</string>
-    <string name="fb_login_protocol_scheme">fb3706538059487602</string>
 
     <!-- Navigation -->
     <string name="nav_search">Search</string>
@@ -209,7 +206,6 @@
     <string name="auth_or_continue_with">OR CONTINUE WITH</string>
     <string name="auth_continue_guest">Continue as Guest →</string>
     <string name="auth_google">Google</string>
-    <string name="auth_facebook">Facebook</string>
     <string name="auth_error_missing_fields">Please enter both email and password</string>
     <string name="auth_error_fill_all">Please fill in all fields</string>
     <string name="auth_error_password_length">Password must be at least 6 characters</string>

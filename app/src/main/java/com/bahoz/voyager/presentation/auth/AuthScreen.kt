@@ -81,11 +81,6 @@ import androidx.compose.ui.unit.sp
 import com.bahoz.voyager.R
 import com.bahoz.voyager.core.theme.VoyagerTokens
 import com.bahoz.voyager.presentation.components.SpeedStreakOverlay
-import com.facebook.CallbackManager
-import com.facebook.FacebookCallback
-import com.facebook.FacebookException
-import com.facebook.login.LoginManager
-import com.facebook.login.LoginResult
 
 @Composable
 fun AuthScreen(
@@ -100,23 +95,6 @@ fun AuthScreen(
     var password by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-
-    // Facebook Login Callback setup
-    val callbackManager = remember { CallbackManager.Factory.create() }
-    remember(callbackManager) {
-        LoginManager.getInstance().registerCallback(
-            callbackManager,
-            object : FacebookCallback<LoginResult> {
-                override fun onSuccess(result: LoginResult) {
-                    viewModel.signInWithFacebook(result.accessToken.token)
-                }
-                override fun onCancel() {}
-                override fun onError(error: FacebookException) {
-                    Log.e("AuthScreen", "Facebook Login Error: ${error.message}")
-                }
-            }
-        )
-    }
 
     LaunchedEffect(viewModel.events) {
         viewModel.events.collect { event ->
@@ -528,17 +506,7 @@ fun AuthScreen(
                             modifier = Modifier.weight(1f)
                         )
 
-                        // Facebook Sign-In Button
-                        SocialAuthButton(
-                            text = "Facebook",
-                            icon = { FacebookIcon(modifier = Modifier.size(20.dp)) },
-                            onClick = {
-                                if (context is Activity) {
-                                    LoginManager.getInstance().logInWithReadPermissions(
-                                        context,
-                                        listOf("public_profile", "email")
-                                    )
-                                }
+                    }
                             },
                             modifier = Modifier.weight(1f)
                         )
@@ -633,6 +601,7 @@ fun GoogleIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
+@Suppress("UNUSED")
 fun FacebookIcon(modifier: Modifier = Modifier) {
     Icon(
         painter = androidx.compose.ui.res.painterResource(id = com.bahoz.voyager.R.drawable.ic_facebook_logo),

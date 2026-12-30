@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -121,6 +122,8 @@ fun OfflineSettingsScreen(
                         text = if (cacheCleared) "0 MB" else "38.4 MB",
                         maxLines = 1,
                         softWrap = false,
+                        maxLines = 1,
+                        softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
                         color = palette.brand.c500
                     )
@@ -172,6 +175,8 @@ fun OfflineSettingsScreen(
                     }
                     Text(
                         text = "12.1 MB",
+                        maxLines = 1,
+                        softWrap = false,
                         maxLines = 1,
                         softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
