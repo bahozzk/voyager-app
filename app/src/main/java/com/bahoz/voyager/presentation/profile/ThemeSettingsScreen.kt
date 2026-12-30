@@ -95,13 +95,16 @@ fun ThemeSettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(palette.bg.base)
-                .padding(horizontal = 16.dp, vertical = 2.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ──────────────────────────────────────────────────────────
             // SECTION 1: Expanded Realistic Main Screen Live Preview
             // ──────────────────────────────────────────────────────────
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 // Section Header Row: "LIVE PREVIEW" + Dynamic Status Label
                 Row(
                     modifier = Modifier
@@ -134,7 +137,7 @@ fun ThemeSettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(396.dp)
+                        .weight(1f)
                         .clip(RoundedCornerShape(22.dp))
                         .background(palette.bg.base)
                         .border(1.dp, previewBorderColor, RoundedCornerShape(22.dp))
@@ -158,8 +161,7 @@ fun ThemeSettingsScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 12.dp, vertical = 7.dp),
-                        verticalArrangement = Arrangement.SpaceBetween
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
                         // App Branding Header (Top)
                         Column(
@@ -190,7 +192,7 @@ fun ThemeSettingsScreen(
                         }
 
                         // Scenic gap spacer allowing zoomed mountains, sunset bloom, viaduct & train to cross prominently in clear sky
-                        Spacer(modifier = Modifier.height(60.dp))
+                        Spacer(modifier = Modifier.weight(1f))
 
                         // Primary Search Form Card (Faithful, generously proportioned replica of HomeScreen)
                         Box(
@@ -209,6 +211,7 @@ fun ThemeSettingsScreen(
                                 // Mode Toggle: [ Train | Bus ]
                                 Row(
                                     modifier = Modifier
+                                        .fillMaxWidth()
                                         .height(34.dp)
                                         .clip(RoundedCornerShape(VoyagerTokens.Radius.pill))
                                         .background(palette.surface.sunken)
@@ -217,9 +220,10 @@ fun ThemeSettingsScreen(
                                 ) {
                                     Box(
                                         modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
                                             .clip(RoundedCornerShape(VoyagerTokens.Radius.pill))
-                                            .background(voyagerColors.accentGradient)
-                                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                                            .background(voyagerColors.accentGradient),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Row(
@@ -244,8 +248,9 @@ fun ThemeSettingsScreen(
                                     }
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(VoyagerTokens.Radius.pill))
-                                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .clip(RoundedCornerShape(VoyagerTokens.Radius.pill)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Row(
@@ -465,6 +470,8 @@ fun ThemeSettingsScreen(
                             }
                         }
 
+                        Spacer(modifier = Modifier.weight(0.28f))
+
                         // Variation C Navigation Dock (Bold, prominent & clearly readable)
                         Row(
                             modifier = Modifier
@@ -654,14 +661,14 @@ fun ThemeSettingsScreen(
 
                 // 3 Rows × 3 Columns Tile Grid (Large, prominent swatches utilizing full available space)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     val themes = VoyagerAccentTheme.values()
                     for (rowIndex in 0..2) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             for (colIndex in 0..2) {
                                 val themeIndex = rowIndex * 3 + colIndex
@@ -764,19 +771,19 @@ private fun GlossyGradientTile(
 
     Box(
         modifier = modifier
-            .height(64.dp)
+            .height(46.dp)
             .then(
                 if (isSelected) {
                     Modifier
-                        .border(2.5.dp, palette.text.primary, RoundedCornerShape(18.dp))
-                        .padding(2.5.dp)
+                        .border(2.dp, palette.text.primary, RoundedCornerShape(15.dp))
+                        .padding(2.dp)
                 } else {
-                    Modifier.padding(2.5.dp)
+                    Modifier.padding(2.dp)
                 }
             )
-            .clip(RoundedCornerShape(15.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(brush)
-            .border(0.8.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
+            .border(0.8.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
     ) {
         // Subtle glossy glass sheen overlay across top half of the tile
@@ -799,8 +806,8 @@ private fun GlossyGradientTile(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 6.dp, end = 6.dp)
-                    .size(22.dp)
+                    .padding(top = 4.dp, end = 4.dp)
+                    .size(18.dp)
                     .background(Color.White, CircleShape)
                     .border(1.dp, Color(0xFF0F172A).copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
@@ -809,7 +816,7 @@ private fun GlossyGradientTile(
                     imageVector = Icons.Filled.Check,
                     contentDescription = "Selected",
                     tint = Color(0xFF0F172A),
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(11.dp)
                 )
             }
         }
