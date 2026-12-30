@@ -40,7 +40,6 @@ import com.bahoz.voyager.presentation.auth.AuthViewModel
 import com.bahoz.voyager.presentation.components.EuropeanRailMapCanvas
 import com.bahoz.voyager.presentation.components.VoyagerBottomBar
 import com.bahoz.voyager.presentation.components.VoyagerNavItem
-import com.bahoz.voyager.presentation.search.JourneyViewModel
 
 @Composable
 fun MainScreen(
@@ -95,39 +94,24 @@ fun MainScreen(
 
 @Composable
 private fun AuthenticatedAppScaffold(
-    authViewModel: AuthViewModel,
-    journeyViewModel: JourneyViewModel = hiltViewModel()
+    authViewModel: AuthViewModel
 ) {
     val backStack = rememberNavBackStack(Route.Home)
     val currentRoute = backStack.lastOrNull() as? Route
     val palette = VoyagerTokens.Palette
 
-    val searchState by journeyViewModel.searchState.collectAsState()
-    val fromCoords = remember(searchState.fromStation) {
-        searchState.fromStation?.let { Pair(it.latitude, it.longitude) }
-    }
-    val toCoords = remember(searchState.toStation) {
-        searchState.toStation?.let { Pair(it.latitude, it.longitude) }
-    }
-
-    // Determine if we should show the navigation bar (only on the 3 primary tabs)
     val showNavigation = currentRoute is Route.Home || currentRoute is Route.Planner || currentRoute is Route.Profile
 
-    val navItems = listOf(
-        VoyagerNavItem(
-            title = stringResource(R.string.nav_search),
-            icon = Icons.Outlined.Home
-        ),
-        VoyagerNavItem(
-            title = stringResource(R.string.nav_planner),
-            icon = Icons.Outlined.TravelExplore,
-            hasBadge = true // Sparkle / dynamic planning badge
-        ),
-        VoyagerNavItem(
-            title = stringResource(R.string.nav_profile),
-            icon = Icons.Outlined.Person
+    val navSearchLabel = stringResource(R.string.nav_search)
+    val navPlannerLabel = stringResource(R.string.nav_planner)
+    val navProfileLabel = stringResource(R.string.nav_profile)
+    val navItems = remember(navSearchLabel, navPlannerLabel, navProfileLabel) {
+        listOf(
+            VoyagerNavItem(title = navSearchLabel, icon = Icons.Outlined.Home),
+            VoyagerNavItem(title = navPlannerLabel, icon = Icons.Outlined.TravelExplore, hasBadge = true),
+            VoyagerNavItem(title = navProfileLabel, icon = Icons.Outlined.Person)
         )
-    )
+    }
 
     val selectedIndex = when (currentRoute) {
         is Route.Planner -> 1
@@ -161,8 +145,17 @@ private fun AuthenticatedAppScaffold(
                                 else -> Route.Home
                             }
                             if (currentRoute != targetRoute) {
-                                backStack.clear()
-                                backStack.add(targetRoute)
+                                if (backStack.firstOrNull() != Route.Home) {
+                                    backStack.clear()
+                                    backStack.add(Route.Home)
+                                } else {
+                                    while (backStack.size > 1) {
+                                        backStack.removeAt(backStack.lastIndex)
+                                    }
+                                }
+                                if (targetRoute != Route.Home) {
+                                    backStack.add(targetRoute)
+                                }
                             }
                         }
                     )
@@ -179,11 +172,7 @@ private fun AuthenticatedAppScaffold(
                     EuropeanRailMapCanvas(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(360.dp),
-                        fromCoords = fromCoords,
-                        toCoords = toCoords,
-                        fromStationName = searchState.fromStation?.name ?: searchState.fromQuery,
-                        toStationName = searchState.toStation?.name ?: searchState.toQuery
+                            .height(360.dp)
                     )
                 }
 

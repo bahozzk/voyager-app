@@ -16,7 +16,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -208,13 +208,13 @@ fun VoyagerTheme(
     // ──────────────────────────────────────────────────────────
     // Smooth Theme Morphing (420ms liquid silk transitions)
     // ──────────────────────────────────────────────────────────
-    val animStart by animateColorAsState(targetExtended.gradientStart, tween(420), label = "animGradStart")
-    val animMid by animateColorAsState(targetExtended.gradientMid, tween(420), label = "animGradMid")
-    val animEnd by animateColorAsState(targetExtended.gradientEnd, tween(420), label = "animGradEnd")
-    val animPrimary by animateColorAsState(targetExtended.accentPrimary, tween(420), label = "animPrimary")
-    val animText by animateColorAsState(targetExtended.accentText, tween(420), label = "animText")
-    val animGlow by animateColorAsState(targetExtended.accentGlow, tween(420), label = "animGlow")
-    val animOnAccent by animateColorAsState(targetExtended.onAccent, tween(420), label = "animOnAccent")
+    val animStart by animateColorAsState(targetExtended.gradientStart, tween(200), label = "animGradStart")
+    val animMid by animateColorAsState(targetExtended.gradientMid, tween(200), label = "animGradMid")
+    val animEnd by animateColorAsState(targetExtended.gradientEnd, tween(200), label = "animGradEnd")
+    val animPrimary by animateColorAsState(targetExtended.accentPrimary, tween(200), label = "animPrimary")
+    val animText by animateColorAsState(targetExtended.accentText, tween(200), label = "animText")
+    val animGlow by animateColorAsState(targetExtended.accentGlow, tween(200), label = "animGlow")
+    val animOnAccent by animateColorAsState(targetExtended.onAccent, tween(200), label = "animOnAccent")
 
     val animatedExtendedColors = remember(animStart, animMid, animEnd, animText, animGlow, animOnAccent) {
         VoyagerExtendedColors.create(
@@ -249,7 +249,7 @@ fun VoyagerTheme(
 
     val view = LocalView.current
     if (!view.isInEditMode) {
-        SideEffect {
+        LaunchedEffect(view, isDark) {
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 WindowCompat.getInsetsController(window, view).apply {
@@ -260,9 +260,12 @@ fun VoyagerTheme(
         }
     }
 
+    val defaultSpacing = remember { VoyagerSpacing() }
+    val defaultMotion = remember { VoyagerMotion() }
+
     CompositionLocalProvider(
-        LocalSpacing provides VoyagerSpacing(),
-        LocalMotion provides VoyagerMotion(),
+        LocalSpacing provides defaultSpacing,
+        LocalMotion provides defaultMotion,
         LocalVoyagerPalette provides voyagerPalette,
         LocalVoyagerColors provides animatedExtendedColors,
         LocalTextSelectionColors provides customTextSelectionColors,

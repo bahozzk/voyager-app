@@ -3,6 +3,13 @@ package com.bahoz.voyager.core.navigation
 import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -54,7 +61,22 @@ fun AppNavigation(
     
     NavDisplay(
         backStack = backStack,
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        transitionSpec = {
+            (fadeIn(animationSpec = tween(180)) +
+                scaleIn(initialScale = 0.97f, animationSpec = tween(220, easing = FastOutSlowInEasing))) togetherWith
+                fadeOut(animationSpec = tween(130))
+        },
+        popTransitionSpec = {
+            fadeIn(animationSpec = tween(180)) togetherWith
+                (fadeOut(animationSpec = tween(160)) +
+                    slideOutHorizontally(targetOffsetX = { it / 8 }, animationSpec = tween(200, easing = FastOutSlowInEasing)))
+        },
+        predictivePopTransitionSpec = { _ ->
+            fadeIn(animationSpec = tween(180)) togetherWith
+                (fadeOut(animationSpec = tween(160)) +
+                    slideOutHorizontally(targetOffsetX = { it / 8 }, animationSpec = tween(200, easing = FastOutSlowInEasing)))
+        }
     ) { key ->
         val route = key as Route
         when (route) {

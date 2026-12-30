@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import com.bahoz.voyager.core.theme.LocalVoyagerColors
 import com.bahoz.voyager.core.theme.VoyagerTokens
@@ -79,7 +80,7 @@ fun AlpineNightTrainCanvas(
     val isOled = baseBgColor == Color(0xFF000000)
 
     val infiniteTransition = rememberInfiniteTransition(label = "alpineNightLoop")
-    val loopProgress by infiniteTransition.animateFloat(
+    val loopProgressState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -528,367 +529,216 @@ fun AlpineNightTrainCanvas(
                     endY = fadeEndY
                 )
 
+                // 9. Precomputed Draw-Phase Data (Zero per-frame Path, Brush, or dp-to-px allocations)
+                val starCount = stars.size
+                val starX = FloatArray(starCount) { stars[it].xRatio * width }
+                val starY = FloatArray(starCount) { stars[it].yDp.dp.toPx() }
+                val starRadius = FloatArray(starCount) { stars[it].radiusDp.dp.toPx() }
+                val starBaseAlpha = FloatArray(starCount) { stars[it].baseAlpha }
+                val starPhase = FloatArray(starCount) { stars[it].phase }
+                val starFreq = FloatArray(starCount) { stars[it].freq }
+
+                val sStartX = width * 0.82f
+                val sStartY = 24.dp.toPx()
+                val sDx = width * 0.34f - sStartX
+                val sDy = 68.dp.toPx() - sStartY
+                val sLen = sqrt(sDx * sDx + sDy * sDy)
+                val trailLen = 30.dp.toPx()
+                val shootStartOffset = Offset(-(sDx / sLen) * trailLen, -(sDy / sLen) * trailLen)
+                val shootStrokePx = 1.4.dp.toPx()
+                val shootRadiusPx = 1.6.dp.toPx()
+                val shootBrush = Brush.linearGradient(
+                    colors = listOf(Color.Transparent, Color(0x80FFB366), Color.White),
+                    start = shootStartOffset,
+                    end = Offset.Zero
+                )
+
+                val snowStroke = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                val deckHairlineStroke = 1.dp.toPx()
+                val catenaryMastStroke = 0.8.dp.toPx()
+                val catenaryWireStroke = 0.6.dp.toPx()
+                val mastStartX = viaductSpanStart + 6.dp.toPx()
+                val mastEndX = viaductSpanEnd - 6.dp.toPx()
+                val mastTopY = viaductDeckY - catenaryHeight
+                val mastArmLen = 3.dp.toPx()
+                val clipLeft = cliffLeftX - 6.dp.toPx()
+                val clipRight = cliffRightX + 6.dp.toPx()
+
+                val coachCount = 5
+                val coachW = 17.5.dp.toPx()
+                val coachH = 5.2.dp.toPx()
+                val coachSize = Size(coachW, coachH)
+                val coachCorner = CornerRadius(1.2.dp.toPx())
+                val couplerW = 1.4.dp.toPx()
+                val couplerSize = Size(couplerW, 1.4.dp.toPx())
+                val couplerColor = if (isLight) Color(0xFF64748B) else Color(0xFF0A0A0C)
+                val coachStep = coachW + couplerW
+                val locoW = 19.dp.toPx()
+                val totalTrainW = coachCount * coachW + (coachCount - 1) * couplerW + couplerW + locoW
+                val trainStartX = cliffLeftX - totalTrainW - 8.dp.toPx()
+                val trainTravelDist = (cliffRightX + 8.dp.toPx()) - trainStartX
+                val trainTopY = viaductDeckY - coachH
+                val stripeY = trainTopY + coachH * 0.70f
+                val stripeSize = Size(coachW, 1.0.dp.toPx())
+                val couplerY = trainTopY + coachH * 0.60f
+                val tailLightRadius = 1.2.dp.toPx()
+
+                val glowTopY = viaductDeckY - 0.5.dp.toPx()
+                val glowSize = Size(totalTrainW, 3.5.dp.toPx())
+                val viaductGlowBrush = Brush.horizontalGradient(
+                    colors = listOf(Color.Transparent, Color(0x33FFB366), Color(0x33FFB366), Color.Transparent),
+                    startX = 0f,
+                    endX = totalTrainW
+                )
+
+                val winW = 2.6.dp.toPx()
+                val winH = 2.0.dp.toPx()
+                val winSize = Size(winW, winH)
+                val winStep = winW + 1.2.dp.toPx()
+                val winCorner = CornerRadius(0.6.dp.toPx())
+                val winStartOffset = 1.6.dp.toPx()
+                val winY = trainTopY + 1.5.dp.toPx()
+                val winBloomPadX = 0.8.dp.toPx()
+                val winBloomPadY = 0.6.dp.toPx()
+                val winBloomSize = Size(winW + 1.6.dp.toPx(), winH + 1.2.dp.toPx())
+                val winBloomCorner = CornerRadius(1.dp.toPx())
+
+                val locoPath = Path().apply {
+                    moveTo(0f, viaductDeckY)
+                    lineTo(0f, trainTopY)
+                    lineTo(locoW * 0.65f, trainTopY)
+                    quadraticTo(locoW * 0.90f, trainTopY + coachH * 0.35f, locoW, viaductDeckY)
+                    close()
+                }
+                val locoStripeStart = Offset(0f, stripeY)
+                val locoStripeEnd = Offset(locoW * 0.75f, stripeY)
+                val locoStrokePx = 1.0.dp.toPx()
+                val locoCabOffset = Offset(locoW * 0.40f, trainTopY + 1.3.dp.toPx())
+                val locoCabSize = Size(3.6.dp.toPx(), 2.0.dp.toPx())
+                val locoCabColor = windowGlowCore.copy(alpha = 0.90f)
+                val pantoBaseOffset = Offset(locoW * 0.32f, trainTopY)
+                val pantoTipOffset = Offset(locoW * 0.42f, catenaryWireY)
+                val pantoColor = if (isLight) Color(0x66000000) else Color(0x66FFFFFF)
+                val pantoStrokePx = 0.7.dp.toPx()
+
+                val headlightY = viaductDeckY - 2.2.dp.toPx()
+                val beamLength = 48.dp.toPx()
+                val beamPath = Path().apply {
+                    moveTo(0f, headlightY)
+                    lineTo(beamLength, headlightY - 5.5.dp.toPx())
+                    lineTo(beamLength, headlightY + 6.5.dp.toPx())
+                    close()
+                }
+                val beamBrush = Brush.horizontalGradient(
+                    colors = listOf(headlightWarmColor, headlightWarmColor.copy(alpha = headlightWarmColor.alpha * 0.4f), Color.Transparent),
+                    startX = 0f,
+                    endX = beamLength
+                )
+                val headlightCenter = Offset(0f, headlightY)
+                val headlightRadius = 1.6.dp.toPx()
+                val headlightGlowRadius = 3.2.dp.toPx()
+                val headlightGlowColor = Color(0xFFFFB366).copy(alpha = 0.5f)
+                val sparkOuterRadius = 2.4.dp.toPx()
+                val sparkInnerRadius = 1.2.dp.toPx()
+                val fadeRectSize = Size(width, fadeEndY - fadeStartY)
+                val solidBottomSize = Size(width, height - fadeEndY)
+
                 onDrawBehind {
-                    val timeSeconds = loopProgress * 15f
-
-                    // 1. Draw Sky Gradient
+                    val timeSeconds = loopProgressState.value * 15f
                     drawRect(brush = skyGradient)
-
-                    // 2. Draw Sun / Horizon Glow
                     drawRect(brush = sunsetGlow)
 
-                    // 3. Draw Stars & Rare Diagonal Shooting Star (Dark & OLED modes)
                     if (!isLight) {
-                        for (star in stars) {
-                            val phase = star.phase + timeSeconds * star.freq
-                            val twinkle = 0.35f + 0.65f * sin(phase)
-                            val starAlpha = (star.baseAlpha * twinkle).coerceIn(0.12f, 1.0f)
-                            drawCircle(
-                                color = Color.White.copy(alpha = starAlpha),
-                                radius = star.radiusDp.dp.toPx(),
-                                center = Offset(star.xRatio * width, star.yDp.dp.toPx())
-                            )
+                        for (i in 0 until starCount) {
+                            val twinkle = 0.35f + 0.65f * sin(starPhase[i] + timeSeconds * starFreq[i])
+                            drawCircle(Color.White, starRadius[i], Offset(starX[i], starY[i]), (starBaseAlpha[i] * twinkle).coerceIn(0.12f, 1.0f))
                         }
-
-                        // Diagonal Shooting Star (2.0s to 3.0s every 15s)
-                        val shootStart = 2.0f
-                        val shootDuration = 1.0f
-                        if (timeSeconds in shootStart..(shootStart + shootDuration)) {
-                            val shootProg = (timeSeconds - shootStart) / shootDuration
-                            val sStartX = width * 0.82f
-                            val sStartY = 24.dp.toPx()
-                            val sEndX = width * 0.34f
-                            val sEndY = 68.dp.toPx()
-
-                            val curX = sStartX + (sEndX - sStartX) * shootProg
-                            val curY = sStartY + (sEndY - sStartY) * shootProg
-
-                            val trailLen = 30.dp.toPx()
-                            val dx = sEndX - sStartX
-                            val dy = sEndY - sStartY
-                            val dLen = sqrt(dx * dx + dy * dy)
-                            val tX = curX - (dx / dLen) * trailLen
-                            val tY = curY - (dy / dLen) * trailLen
-
+                        if (timeSeconds in 2.0f..3.0f) {
+                            val shootProg = timeSeconds - 2.0f
                             val sAlpha = when {
                                 shootProg < 0.2f -> shootProg / 0.2f
                                 shootProg > 0.7f -> (1f - shootProg) / 0.3f
                                 else -> 1f
                             }.coerceIn(0f, 1f)
-
-                            drawLine(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Color(0x99FFB366).copy(alpha = sAlpha * 0.5f),
-                                        Color.White.copy(alpha = sAlpha)
-                                    ),
-                                    start = Offset(tX, tY),
-                                    end = Offset(curX, curY)
-                                ),
-                                start = Offset(tX, tY),
-                                end = Offset(curX, curY),
-                                strokeWidth = 1.4.dp.toPx(),
-                                cap = StrokeCap.Round
-                            )
-                            drawCircle(
-                                color = Color.White.copy(alpha = sAlpha),
-                                radius = 1.6.dp.toPx(),
-                                center = Offset(curX, curY)
-                            )
+                            translate(left = sStartX + sDx * shootProg, top = sStartY + sDy * shootProg) {
+                                drawLine(shootBrush, shootStartOffset, Offset.Zero, shootStrokePx, StrokeCap.Round, alpha = sAlpha)
+                                drawCircle(Color.White, shootRadiusPx, Offset.Zero, alpha = sAlpha)
+                            }
                         }
                     }
 
-                    // 4. Draw Layer 1 — Distant High Alps
-                    drawPath(path = mtnPath1, color = mountain1Color)
-
-                    // Snow Ridge Highlights on Alps
-                    drawPath(
-                        path = snowHighlightPath,
-                        color = snowRidgeColor,
-                        style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
-                    )
-
-                    // 5. Draw Valley Mist Layer
+                    drawPath(mtnPath1, mountain1Color)
+                    drawPath(snowHighlightPath, snowRidgeColor, style = snowStroke)
                     drawRect(brush = mistGradient)
+                    drawPath(mtnPath2, mountain2Color)
+                    drawPath(viaductBodyPath, viaductColor)
+                    drawPath(archCutoutsPath, mountain2Color)
+                    drawLine(viaductDeckHairline, Offset(cliffLeftX, viaductDeckY), Offset(cliffRightX, viaductDeckY), deckHairlineStroke)
 
-                    // 6. Draw Layer 2 — Midground Foothills
-                    drawPath(path = mtnPath2, color = mountain2Color)
-
-                    // 7. Draw Stone Arch Viaduct Body & Parabolic Cutouts
-                    drawPath(path = viaductBodyPath, color = viaductColor)
-                    drawPath(path = archCutoutsPath, color = mountain2Color)
-
-                    // Viaduct Deck hairline rail line running between the two tunnel portals
-                    drawLine(
-                        color = viaductDeckHairline,
-                        start = Offset(cliffLeftX, viaductDeckY),
-                        end = Offset(cliffRightX, viaductDeckY),
-                        strokeWidth = 1.dp.toPx()
-                    )
-
-                    // Catenary Masts and Wire across the open bridge span
-                    var mastX = viaductSpanStart + 6.dp.toPx()
-                    while (mastX <= viaductSpanEnd - 6.dp.toPx()) {
-                        drawLine(
-                            color = catenaryColor,
-                            start = Offset(mastX, viaductDeckY),
-                            end = Offset(mastX, viaductDeckY - catenaryHeight),
-                            strokeWidth = 0.8.dp.toPx()
-                        )
-                        drawLine(
-                            color = catenaryColor,
-                            start = Offset(mastX, viaductDeckY - catenaryHeight),
-                            end = Offset(mastX + 3.dp.toPx(), viaductDeckY - catenaryHeight),
-                            strokeWidth = 0.8.dp.toPx()
-                        )
+                    var mastX = mastStartX
+                    while (mastX <= mastEndX) {
+                        drawLine(catenaryColor, Offset(mastX, viaductDeckY), Offset(mastX, mastTopY), catenaryMastStroke)
+                        drawLine(catenaryColor, Offset(mastX, mastTopY), Offset(mastX + mastArmLen, mastTopY), catenaryMastStroke)
                         mastX += catenaryMastSpacing
                     }
-                    drawLine(
-                        color = catenaryColor,
-                        start = Offset(cliffLeftX, catenaryWireY),
-                        end = Offset(cliffRightX, catenaryWireY),
-                        strokeWidth = 0.6.dp.toPx()
-                    )
+                    drawLine(catenaryColor, Offset(cliffLeftX, catenaryWireY), Offset(cliffRightX, catenaryWireY), catenaryWireStroke)
+                    drawPath(leftTunnelInterior, tunnelDarkInterior)
+                    drawPath(rightTunnelInterior, tunnelDarkInterior)
 
-                    // 8. Draw Tunnel Interior Cavities (Dark openings carved into mountain behind the train)
-                    drawPath(path = leftTunnelInterior, color = tunnelDarkInterior)
-                    drawPath(path = rightTunnelInterior, color = tunnelDarkInterior)
-
-                    // 9. Detailed 2D Train Animation (Emerging from Left Tunnel -> Entering Right Tunnel)
-                    clipRect(
-                        left = cliffLeftX - 6.dp.toPx(),
-                        top = 0f,
-                        right = cliffRightX + 6.dp.toPx(),
-                        bottom = height
-                    ) {
+                    clipRect(left = clipLeft, top = 0f, right = clipRight, bottom = height) {
                         val crossingDuration = 10.5f
                         if (timeSeconds < crossingDuration) {
                             val trainProgress = timeSeconds / crossingDuration
-                            val coachW = 17.5.dp.toPx()
-                            val coachH = 5.2.dp.toPx()
-                            val coachCorner = CornerRadius(1.2.dp.toPx())
-                            val couplerW = 1.4.dp.toPx()
-                            val coachCount = 5
-                            val locoW = 19.dp.toPx()
-                            val totalTrainW = coachCount * coachW + (coachCount - 1) * couplerW + couplerW + locoW
+                            val trainTailX = trainStartX + trainTravelDist * trainProgress
 
-                            // Train emerges from left tunnel and enters right tunnel
-                            val trainStartX = cliffLeftX - totalTrainW - 8.dp.toPx()
-                            val trainEndX = cliffRightX + 8.dp.toPx()
-                            val trainTailX = trainStartX + (trainEndX - trainStartX) * trainProgress
-                        val trainTopY = viaductDeckY - coachH
-
-                        // Warm Viaduct Deck Reflection Glow underneath moving coaches in dark modes
-                        if (!isLight) {
-                            val glowStartX = trainTailX.coerceAtLeast(viaductSpanStart)
-                            val glowEndX = (trainTailX + totalTrainW).coerceAtMost(viaductSpanEnd)
-                            if (glowEndX > glowStartX) {
-                                drawRect(
-                                    brush = Brush.horizontalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            Color(0x33FFB366),
-                                            Color(0x33FFB366),
-                                            Color.Transparent
-                                        ),
-                                        startX = glowStartX,
-                                        endX = glowEndX
-                                    ),
-                                    topLeft = Offset(glowStartX, viaductDeckY - 0.5.dp.toPx()),
-                                    size = Size(glowEndX - glowStartX, 3.5.dp.toPx())
-                                )
-                            }
-                        }
-
-                        // Five Coupled Passenger Coaches
-                        for (c in 0 until coachCount) {
-                            val cX = trainTailX + c * (coachW + couplerW)
-                            // Coach body
-                            drawRoundRect(
-                                color = trainBodyColor,
-                                topLeft = Offset(cX, trainTopY),
-                                size = Size(coachW, coachH),
-                                cornerRadius = coachCorner
-                            )
-
-                            if (isLight) {
-                                // Orange speed accent stripe in Light mode
-                                drawRect(
-                                    color = trainStripeColor,
-                                    topLeft = Offset(cX, trainTopY + coachH * 0.70f),
-                                    size = Size(coachW, 1.0.dp.toPx())
-                                )
-                            }
-
-                            // 4 Panoramic Windows per coach
-                            val winCount = 4
-                            val winW = 2.6.dp.toPx()
-                            val winH = 2.0.dp.toPx()
-                            val winSpacing = 1.2.dp.toPx()
-                            val winCorner = CornerRadius(0.6.dp.toPx())
-                            val winStartX = cX + 1.6.dp.toPx()
-                            val winY = trainTopY + 1.5.dp.toPx()
-
-                            for (w in 0 until winCount) {
-                                val wx = winStartX + w * (winW + winSpacing)
-
-                                if (!isLight) {
-                                    // Outer Glow Bloom in dark modes
-                                    drawRoundRect(
-                                        color = windowGlowBloom,
-                                        topLeft = Offset(wx - 0.8.dp.toPx(), winY - 0.6.dp.toPx()),
-                                        size = Size(winW + 1.6.dp.toPx(), winH + 1.2.dp.toPx()),
-                                        cornerRadius = CornerRadius(1.dp.toPx())
-                                    )
+                            if (!isLight) {
+                                translate(left = trainTailX) {
+                                    drawRect(viaductGlowBrush, Offset(0f, glowTopY), glowSize)
                                 }
-
-                                // Window Core
-                                drawRoundRect(
-                                    color = windowGlowCore,
-                                    topLeft = Offset(wx, winY),
-                                    size = Size(winW, winH),
-                                    cornerRadius = winCorner
-                                )
                             }
-
-                            // Coupler link between coaches
-                            if (c < coachCount - 1) {
-                                drawRect(
-                                    color = if (isLight) Color(0xFF64748B) else Color(0xFF0A0A0C),
-                                    topLeft = Offset(cX + coachW, trainTopY + coachH * 0.60f),
-                                    size = Size(couplerW, 1.4.dp.toPx())
-                                )
+                            for (c in 0 until coachCount) {
+                                val cX = trainTailX + c * coachStep
+                                drawRoundRect(trainBodyColor, Offset(cX, trainTopY), coachSize, coachCorner)
+                                if (isLight) drawRect(trainStripeColor, Offset(cX, stripeY), stripeSize)
+                                val winStartX = cX + winStartOffset
+                                for (w in 0 until 4) {
+                                    val wx = winStartX + w * winStep
+                                    if (!isLight) drawRoundRect(windowGlowBloom, Offset(wx - winBloomPadX, winY - winBloomPadY), winBloomSize, winBloomCorner)
+                                    drawRoundRect(windowGlowCore, Offset(wx, winY), winSize, winCorner)
+                                }
+                                if (c < coachCount - 1) drawRect(couplerColor, Offset(cX + coachW, couplerY), couplerSize)
                             }
-                        }
+                            drawCircle(tailLightColor, tailLightRadius, Offset(trainTailX, couplerY))
 
-                        // Tail Light at rear of first coach
-                        drawCircle(
-                            color = tailLightColor,
-                            radius = 1.2.dp.toPx(),
-                            center = Offset(trainTailX, trainTopY + coachH * 0.60f)
-                        )
-
-                        // Aerodynamic Locomotive (Leading Car)
-                        val locoX = trainTailX + coachCount * (coachW + couplerW)
-                        val locoNoseX = locoX + locoW
-                        val locoPath = Path().apply {
-                            moveTo(locoX, viaductDeckY)
-                            lineTo(locoX, trainTopY)
-                            lineTo(locoX + locoW * 0.65f, trainTopY)
-                            quadraticTo(locoX + locoW * 0.90f, trainTopY + coachH * 0.35f, locoNoseX, viaductDeckY)
-                            close()
-                        }
-                        drawPath(path = locoPath, color = trainBodyColor)
-
-                        if (isLight) {
-                            drawLine(
-                                color = trainStripeColor,
-                                start = Offset(locoX, trainTopY + coachH * 0.70f),
-                                end = Offset(locoX + locoW * 0.75f, trainTopY + coachH * 0.70f),
-                                strokeWidth = 1.0.dp.toPx()
-                            )
-                        }
-
-                        // Locomotive Cab Window
-                        drawRoundRect(
-                            color = windowGlowCore.copy(alpha = 0.90f),
-                            topLeft = Offset(locoX + locoW * 0.40f, trainTopY + 1.3.dp.toPx()),
-                            size = Size(3.6.dp.toPx(), 2.0.dp.toPx()),
-                            cornerRadius = CornerRadius(0.6.dp.toPx())
-                        )
-
-                        // Pantograph arm on locomotive roof
-                        val pantoBaseX = locoX + locoW * 0.32f
-                        val pantoTipX = locoX + locoW * 0.42f
-                        drawLine(
-                            color = if (isLight) Color(0x66000000) else Color(0x66FFFFFF),
-                            start = Offset(pantoBaseX, trainTopY),
-                            end = Offset(pantoTipX, catenaryWireY),
-                            strokeWidth = 0.7.dp.toPx()
-                        )
-
-                        // Locomotive Headlight & Conical Light Beam
-                        val headlightY = viaductDeckY - 2.2.dp.toPx()
-                        val beamLength = 48.dp.toPx()
-
-                        val beamPath = Path().apply {
-                            moveTo(locoNoseX, headlightY)
-                            lineTo(locoNoseX + beamLength, headlightY - 5.5.dp.toPx())
-                            lineTo(locoNoseX + beamLength, headlightY + 6.5.dp.toPx())
-                            close()
-                        }
-                        drawPath(
-                            path = beamPath,
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    headlightWarmColor,
-                                    headlightWarmColor.copy(alpha = headlightWarmColor.alpha * 0.4f),
-                                    Color.Transparent
-                                ),
-                                startX = locoNoseX,
-                                endX = locoNoseX + beamLength
-                            )
-                        )
-
-                        // Headlight Bulb
-                        drawCircle(
-                            color = Color.White,
-                            radius = 1.6.dp.toPx(),
-                            center = Offset(locoNoseX, headlightY)
-                        )
-                        drawCircle(
-                            color = Color(0xFFFFB366).copy(alpha = 0.5f),
-                            radius = 3.2.dp.toPx(),
-                            center = Offset(locoNoseX, headlightY)
-                        )
-
-                        // Occasional Pantograph Spark Flash
-                        val isSpark = (trainProgress in 0.28f..0.294f) || (trainProgress in 0.56f..0.574f)
-                        if (isSpark) {
-                            drawCircle(
-                                color = catenarySparkColor,
-                                radius = 2.4.dp.toPx(),
-                                center = Offset(pantoTipX, catenaryWireY)
-                            )
-                            drawCircle(
-                                color = Color.White,
-                                radius = 1.2.dp.toPx(),
-                                center = Offset(pantoTipX, catenaryWireY)
-                            )
-                        }
+                            val locoX = trainTailX + coachCount * coachStep
+                            translate(left = locoX) {
+                                drawPath(locoPath, trainBodyColor)
+                                if (isLight) drawLine(trainStripeColor, locoStripeStart, locoStripeEnd, locoStrokePx)
+                                drawRoundRect(locoCabColor, locoCabOffset, locoCabSize, winCorner)
+                                drawLine(pantoColor, pantoBaseOffset, pantoTipOffset, pantoStrokePx)
+                                translate(left = locoW) {
+                                    drawPath(beamPath, beamBrush)
+                                    drawCircle(Color.White, headlightRadius, headlightCenter)
+                                    drawCircle(headlightGlowColor, headlightGlowRadius, headlightCenter)
+                                }
+                                if ((trainProgress in 0.28f..0.294f) || (trainProgress in 0.56f..0.574f)) {
+                                    drawCircle(catenarySparkColor, sparkOuterRadius, pantoTipOffset)
+                                    drawCircle(Color.White, sparkInnerRadius, pantoTipOffset)
+                                }
+                            }
                         }
                     }
 
-                    // 10. Draw Left & Right Mountain Cliffs (Conceals train inside the mountain)
-                    drawPath(path = leftCliffFace, color = cliffRockColor)
-                    drawPath(path = rightCliffFace, color = cliffRockColor)
-
-                    // Solid Stone Abutment Piers anchoring the bridge into the cliffs
-                    drawPath(path = leftAbutmentPath, color = viaductColor)
-                    drawPath(path = rightAbutmentPath, color = viaductColor)
-
-                    // Architectural Stone Portal Cornices crowning the tunnel entrances
-                    drawPath(path = leftPortalCornice, color = viaductColor)
-                    drawPath(path = rightPortalCornice, color = viaductColor)
-
-                    // 11. Draw Layer 3 — Foreground Pine-Crested Slopes
-                    drawPath(path = mtnPath3, color = mountain3Color)
-                    drawPath(path = pineTreesPath, color = pineColor)
-
-                    // 12. Seamless Bottom Fade Mask to baseBgColor
-                    // Feathers seamlessly into baseBgColor from 175dp to 265dp
-                    drawRect(
-                        brush = bottomFadeMask,
-                        topLeft = Offset(0f, fadeStartY),
-                        size = Size(width, fadeEndY - fadeStartY)
-                    )
-                    // 100% solid baseBgColor from 265dp to 360dp (eliminating any seam or cutoff line)
-                    drawRect(
-                        color = baseBgColor,
-                        topLeft = Offset(0f, fadeEndY),
-                        size = Size(width, height - fadeEndY)
-                    )
+                    drawPath(leftCliffFace, cliffRockColor)
+                    drawPath(rightCliffFace, cliffRockColor)
+                    drawPath(leftAbutmentPath, viaductColor)
+                    drawPath(rightAbutmentPath, viaductColor)
+                    drawPath(leftPortalCornice, viaductColor)
+                    drawPath(rightPortalCornice, viaductColor)
+                    drawPath(mtnPath3, mountain3Color)
+                    drawPath(pineTreesPath, pineColor)
+                    drawRect(bottomFadeMask, Offset(0f, fadeStartY), fadeRectSize)
+                    drawRect(baseBgColor, Offset(0f, fadeEndY), solidBottomSize)
                 }
             }
     )
