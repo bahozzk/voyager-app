@@ -18,7 +18,6 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 
 data class AuthUiState(
@@ -121,7 +120,7 @@ class AuthViewModel @Inject constructor(
                     .setAutoSelectEnabled(false)
                     .build()
                 val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
-                val res = withTimeout(6_000L) { cm.getCredential(target, req) }
+                val res = cm.getCredential(target, req)
                 val cred = res.credential
                 if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
