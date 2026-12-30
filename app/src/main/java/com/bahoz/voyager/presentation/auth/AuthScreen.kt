@@ -494,27 +494,14 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.height(18.dp))
 
                     // Social Sign-In Row (Google & Facebook)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Google Sign-In Button
-                        SocialAuthButton(
-                            text = "Google",
-                            icon = { GoogleIcon(modifier = Modifier.size(20.dp)) },
-                            onClick = { viewModel.signInWithGoogle(context) },
-                            modifier = Modifier.weight(1f)
-                        )
+                    SocialAuthButton(
+                        text = stringResource(R.string.auth_google),
+                        icon = { GoogleIcon(modifier = Modifier.size(20.dp)) },
+                        onClick = { viewModel.signInWithGoogle(context) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                    }
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
             // Guest Option
             TextButton(
