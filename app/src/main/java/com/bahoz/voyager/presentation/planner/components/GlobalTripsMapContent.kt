@@ -67,19 +67,6 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.util.Locale
 
-private const val MIN_ZOOM_INTERMEDIATE_STOPS = 8.5
-
-private fun updateIntermediateMarkersVisibility(mapView: MapView, markers: List<Marker>) {
-    if (markers.isEmpty()) return
-    val show = mapView.zoomLevelDouble >= MIN_ZOOM_INTERMEDIATE_STOPS
-    if (markers.firstOrNull()?.isEnabled == show) return
-    markers.forEach { marker ->
-        marker.isEnabled = show
-        marker.setVisible(show)
-    }
-    mapView.postInvalidate()
-}
-
 @Composable
 fun GlobalTripsMapContent(
     trips: List<Trip>,
@@ -249,7 +236,7 @@ fun GlobalTripsMapContent(
 
                         intermediateMarkers.clear()
 
-                        val departureDot = createGlobalDotMarker(
+                        val departureDot = createChicDotMarker(
                             context = ctx,
                             coreColor = android.graphics.Color.rgb(18, 18, 20),
                             outerGlowColor = accentGlowArgb,
@@ -258,7 +245,7 @@ fun GlobalTripsMapContent(
                             sizeDp = 22,
                             hasInnerDot = true
                         )
-                        val transferDot = createGlobalDotMarker(
+                        val transferDot = createChicDotMarker(
                             context = ctx,
                             coreColor = android.graphics.Color.rgb(18, 18, 20),
                             outerGlowColor = android.graphics.Color.argb(80, 148, 163, 184),
@@ -267,7 +254,7 @@ fun GlobalTripsMapContent(
                             sizeDp = 18,
                             hasInnerDot = false
                         )
-                        val arrivalDot = createGlobalDotMarker(
+                        val arrivalDot = createChicDotMarker(
                             context = ctx,
                             coreColor = android.graphics.Color.rgb(18, 18, 20),
                             outerGlowColor = android.graphics.Color.argb(120, 16, 185, 129),
@@ -276,7 +263,7 @@ fun GlobalTripsMapContent(
                             sizeDp = 22,
                             hasInnerDot = true
                         )
-                        val intermediateDot = createGlobalDotMarker(
+                        val intermediateDot = createChicDotMarker(
                             context = ctx,
                             coreColor = android.graphics.Color.rgb(24, 24, 27),
                             outerGlowColor = android.graphics.Color.TRANSPARENT,
@@ -289,7 +276,7 @@ fun GlobalTripsMapContent(
                         // Render each saved leg
                         allLegsWithPoints.forEach { (leg, points, isEnd) ->
                             if (points.isNotEmpty()) {
-                                val legColor = resolveGlobalLegColor(leg.mode, leg.lineName ?: leg.headsign, accentArgb)
+                                val legColor = resolveLegColor(leg.mode, leg.lineName ?: leg.headsign, accentArgb)
 
                                 // 1. Outer Glow Polyline
                                 val glowPolyline = Polyline(this).apply {
@@ -506,94 +493,3 @@ fun GlobalTripsMapContent(
     }
 }
 
-private fun resolveGlobalLegColor(
-    mode: String,
-    lineName: String?,
-    defaultColor: Int = android.graphics.Color.rgb(255, 87, 34)
-): Int {
-    val upperMode = mode.uppercase(Locale.ROOT)
-    val upperLine = (lineName ?: "").uppercase(Locale.ROOT)
-
-    val isHighSpeed = upperMode == "HIGHSPEED_RAIL" ||
-            upperMode == "HIGH_SPEED" ||
-            listOf(
-                "TGV", "ICE", "AVE", "EUROSTAR", "THALYS", "FRECCIAROSSA",
-                "FRECCIARGENTO", "ITALO", "OUIGO", "ALVIA", "AVANT",
-                "EUROMED", "RAILJET", "RJ", "RJX", "FLIXTRAIN", "NIGHTJET"
-            ).any { upperLine.startsWith(it) || upperLine.contains(" $it") || upperLine.contains("$it ") }
-
-    val isSuburban = upperMode == "SUBURBAN_RAIL" ||
-            upperMode == "SUBURBAN" ||
-            upperMode == "METRO" ||
-            upperMode == "SUBWAY" ||
-            upperMode == "TRAM" ||
-            listOf("S-BAHN", "S ", "RER", "TRANSILIEN", "CERCANIAS", "RODALIES", "U-BAHN").any {
-                upperLine.startsWith(it) || upperLine.contains(" $it") || upperLine.contains("$it ")
-            }
-
-    val isRegional = upperMode == "REGIONAL_RAIL" ||
-            upperMode == "REGIONAL" ||
-            upperMode == "LONG_DISTANCE" ||
-            upperMode == "RAIL" ||
-            upperMode == "TRAIN" ||
-            listOf("TER", "RE", "RB", "REGIOJET", "IC", "INTERCITY", "EC", "EUROCITY", "IR", "REX").any {
-                upperLine.startsWith(it) || upperLine.contains(" $it") || upperLine.contains("$it ")
-            }
-
-    return when {
-        isHighSpeed -> defaultColor
-        isSuburban -> android.graphics.Color.rgb(59, 130, 246) // Electric Blue
-        isRegional -> android.graphics.Color.rgb(16, 185, 129) // Emerald Green #10B981
-        upperMode == "WALK" -> android.graphics.Color.argb(160, 148, 163, 184)
-        upperMode == "BUS" || upperMode == "COACH" -> android.graphics.Color.rgb(16, 185, 129) // Emerald Green #10B981
-        else -> defaultColor
-    }
-}
-
-private fun createGlobalDotMarker(
-    context: Context,
-    coreColor: Int,
-    outerGlowColor: Int,
-    borderColor: Int = android.graphics.Color.WHITE,
-    innerDotColor: Int = android.graphics.Color.WHITE,
-    sizeDp: Int = 18,
-    hasInnerDot: Boolean = true
-): Drawable {
-    val density = context.resources.displayMetrics.density
-    val sizePx = (sizeDp * density).toInt().coerceAtLeast(8)
-    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bitmap)
-
-    val center = sizePx / 2f
-    val radius = (sizePx / 2f) - (2f * density)
-
-    if (outerGlowColor != android.graphics.Color.TRANSPARENT) {
-        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = outerGlowColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, radius + (2f * density), glowPaint)
-    }
-
-    val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = borderColor
-        style = Paint.Style.FILL
-    }
-    canvas.drawCircle(center, center, radius, borderPaint)
-
-    val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = coreColor
-        style = Paint.Style.FILL
-    }
-    canvas.drawCircle(center, center, radius - (2.5f * density), corePaint)
-
-    if (hasInnerDot && innerDotColor != android.graphics.Color.TRANSPARENT) {
-        val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = innerDotColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, (radius - (2.5f * density)) * 0.35f, innerPaint)
-    }
-
-    return BitmapDrawable(context.resources, bitmap)
-}
