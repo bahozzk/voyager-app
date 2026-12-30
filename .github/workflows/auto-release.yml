@@ -23,7 +23,7 @@ jobs:
       - name: Gradle Önbelleğini Aktifleştir
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Sabit Debug Keystore Oluştur ve SHA-1 Göster
+      - name: Sabit Debug Keystore, Firebase SHA-1 ve Facebook Key Hash Oluştur
         run: |
           mkdir -p ~/.android
           rm -f ~/.android/debug.keystore
@@ -37,8 +37,10 @@ jobs:
             -validity 10000 \
             -startdate "2025/01/01 00:00:00" \
             -dname "CN=Android Debug,O=Android,C=US"
-          echo "=== FIREBASE ICIN SABIT SHA-1 PARMAK IZINIZ ==="
+          echo "=== FIREBASE SHA-1 VE SHA-256 ==="
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:"
+          echo "=== FACEBOOK KEY HASH ==="
+          keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android | openssl sha1 -binary | openssl base64
 
       - name: Firebase Yapılandırmasını Ekle
         run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -d > app/google-services.json
