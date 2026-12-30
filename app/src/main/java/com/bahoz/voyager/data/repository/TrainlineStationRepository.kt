@@ -43,7 +43,8 @@ class TrainlineStationRepository @Inject constructor(
 
     private class StationIndex(
         val records: List<TrainlineRecord>,
-        val childrenByRootId: Map<String, List<TrainlineRecord>>
+        val childrenByRootId: Map<String, List<TrainlineRecord>>,
+        val rootIds: Set<String>
     )
 
     private val loadMutex = Mutex()
@@ -119,6 +120,13 @@ class TrainlineStationRepository @Inject constructor(
             }
         }
         out
+    }
+
+    suspend fun isRootMetaStation(stationId: String): Boolean = withContext(Dispatchers.IO) {
+        if (!stationId.startsWith("trainline_")) return@withContext false
+        val rawId = stationId.removePrefix("trainline_")
+        val index = runCatching { getIndex() }.getOrNull() ?: return@withContext false
+        index.rootIds.contains(rawId)
     }
 
     private suspend fun getIndex(): StationIndex {
@@ -209,7 +217,7 @@ class TrainlineStationRepository @Inject constructor(
         }
 
         Log.d(TAG, "Loaded ${list.size} Trainline stations (${rootIds.size} root cities)")
-        return StationIndex(records = list, childrenByRootId = childrenMap)
+        return StationIndex(records = list, childrenByRootId = childrenMap, rootIds = rootIds)
     }
 
     private fun matchTier(rec: TrainlineRecord, normQuery: String): Int {

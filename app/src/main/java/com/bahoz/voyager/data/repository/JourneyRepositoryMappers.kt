@@ -200,3 +200,72 @@ import kotlin.math.abs
 
         return true
     }
+
+private val URBAN_EDGE_MODES = setOf(
+    "WALK", "SUBURBAN", "METRO", "SUBWAY", "TRAM", "BUS",
+    "LIGHT_RAIL", "FERRY", "FUNICULAR", "GONDOLA", "CABLE_CAR"
+)
+
+private val MAINLINE_RAIL_MODES = setOf(
+    "HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL",
+    "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL"
+)
+
+private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    if (lat1 == 0.0 || lon1 == 0.0 || lat2 == 0.0 || lon2 == 0.0) return Double.MAX_VALUE
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val sLat = kotlin.math.sin(dLat / 2)
+    val sLon = kotlin.math.sin(dLon / 2)
+    val a = sLat * sLat + kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) * sLon * sLon
+    return 12742.0 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt((1.0 - a).coerceAtLeast(0.0)))
+}
+
+internal fun trimUrbanEdgeLegs(
+    pairs: List<Pair<com.bahoz.voyager.data.remote.dto.LegDto, Leg>>,
+    fromIsMeta: Boolean,
+    toIsMeta: Boolean,
+    fromLat: Double?,
+    fromLon: Double?,
+    toLat: Double?,
+    toLon: Double?
+): List<Pair<com.bahoz.voyager.data.remote.dto.LegDto, Leg>> {
+    if (pairs.size <= 1) return pairs
+    val isIntercity = fromLat != null && fromLon != null && toLat != null && toLon != null &&
+        haversineKm(fromLat, fromLon, toLat, toLon) > 25.0
+
+    fun within(lat: Double, lon: Double, cLat: Double?, cLon: Double?): Boolean =
+        cLat != null && cLon != null && haversineKm(lat, lon, cLat, cLon) <= 8.0
+
+    fun intraOrigin(leg: Leg): Boolean =
+        fromIsMeta && isIntercity && within(leg.fromLat, leg.fromLon, fromLat, fromLon) && within(leg.toLat, leg.toLon, fromLat, fromLon)
+
+    fun intraDest(leg: Leg): Boolean =
+        toIsMeta && isIntercity && within(leg.fromLat, leg.fromLon, toLat, toLon) && within(leg.toLat, leg.toLon, toLat, toLon)
+
+    fun isMainline(leg: Leg): Boolean =
+        leg.mode.uppercase(Locale.ROOT) in MAINLINE_RAIL_MODES && !intraOrigin(leg) && !intraDest(leg)
+
+    var start = 0
+    var end = pairs.lastIndex
+
+    while (start < end) {
+        val leg = pairs[start].second
+        val mode = leg.mode.uppercase(Locale.ROOT)
+        val nonWalkAfter = (start + 1..end).any { !pairs[it].second.mode.equals("WALK", ignoreCase = true) }
+        val mainlineAfter = (start + 1..end).any { isMainline(pairs[it].second) }
+        val drop = (mode == "WALK" && nonWalkAfter) || (fromIsMeta && mainlineAfter && (mode in URBAN_EDGE_MODES || (intraOrigin(leg) && mode != "HIGHSPEED_RAIL" && mode != "LONG_DISTANCE")))
+        if (drop) start++ else break
+    }
+
+    while (end > start) {
+        val leg = pairs[end].second
+        val mode = leg.mode.uppercase(Locale.ROOT)
+        val nonWalkBefore = (start until end).any { !pairs[it].second.mode.equals("WALK", ignoreCase = true) }
+        val mainlineBefore = (start until end).any { isMainline(pairs[it].second) }
+        val drop = (mode == "WALK" && nonWalkBefore) || (toIsMeta && mainlineBefore && (mode in URBAN_EDGE_MODES || (intraDest(leg) && mode != "HIGHSPEED_RAIL" && mode != "LONG_DISTANCE")))
+        if (drop) end-- else break
+    }
+
+    return pairs.subList(start, end + 1)
+}

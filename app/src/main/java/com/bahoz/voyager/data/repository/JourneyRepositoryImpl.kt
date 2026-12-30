@@ -336,7 +336,12 @@ class JourneyRepositoryImpl @Inject constructor(
                 coroutineScope {
                     val motisDeferred = async {
                         runCatching {
-                            val formattedTime = "${dateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+                            val fromIsMeta = trainlineStationRepo.isRootMetaStation(fromStationId)
+                            val toIsMeta = trainlineStationRepo.isRootMetaStation(toStationId)
+                            val requestedInstant = dateTime.atOffset(java.time.ZoneOffset.UTC)
+                            val queryDateTime = if (fromIsMeta) dateTime.minusMinutes(25) else dateTime
+                            val formattedTime = "${queryDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+                            var usedMorningFallback = false
 
                             val planFrom = if ((fromStationId.startsWith("curated", ignoreCase = true) || fromStationId.contains("_")) && fromLat != null && fromLon != null && fromLat != 0.0) {
                                 "$fromLat,$fromLon"
@@ -390,7 +395,9 @@ class JourneyRepositoryImpl @Inject constructor(
                                 } else {
                                     dateTime.withHour(8).withMinute(0).withSecond(0)
                                 }
-                                val formattedMorning = "${morningTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+                                usedMorningFallback = true
+                                val morningQuery = if (fromIsMeta) morningTime.minusMinutes(25) else morningTime
+                                val formattedMorning = "${morningQuery.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
                                 val actualFrom = coordFrom ?: planFrom
                                 val actualTo = coordTo ?: planTo
                                 Log.d("VoyagerPlan", "Late-night schedule empty, querying morning departure at $formattedMorning: $actualFrom -> $actualTo")
@@ -424,25 +431,44 @@ class JourneyRepositoryImpl @Inject constructor(
                                 StationNameFormatter.format(rawToName)
                             }
 
-                            response.itineraries.map { itineraryDto ->
-                                val domainLegs = itineraryDto.legs.map { it.toDomain() }
-                                val startTimeDt = OffsetDateTime.parse(itineraryDto.startTime)
-                                val endTimeDt = OffsetDateTime.parse(itineraryDto.endTime)
-
-                                Journey(
+                            val mapped = response.itineraries.mapNotNull { itineraryDto ->
+                                val trimmed = trimUrbanEdgeLegs(
+                                    pairs = itineraryDto.legs.map { it to it.toDomain() },
+                                    fromIsMeta = fromIsMeta,
+                                    toIsMeta = toIsMeta,
+                                    fromLat = fromLat,
+                                    fromLon = fromLon,
+                                    toLat = toLat,
+                                    toLon = toLon
+                                )
+                                if (trimmed.isEmpty()) return@mapNotNull null
+                                val domainLegs = trimmed.map { it.second }
+                                val startTimeDt = OffsetDateTime.parse(trimmed.first().first.startTime)
+                                val endTimeDt = OffsetDateTime.parse(trimmed.last().first.endTime)
+                                val durSec = java.time.Duration.between(startTimeDt, endTimeDt).seconds.coerceAtLeast(60)
+                                val nonWalkCount = domainLegs.count { !it.mode.equals("WALK", ignoreCase = true) }
+                                startTimeDt to Journey(
                                     id = itineraryDto.id,
-                                    departureCity = fromName,
-                                    arrivalCity = toName,
+                                    departureCity = if (fromIsMeta) domainLegs.first().from else fromName,
+                                    arrivalCity = if (toIsMeta) domainLegs.last().to else toName,
                                     departureTime = startTimeDt.toLocalTime(),
                                     arrivalTime = endTimeDt.toLocalTime(),
-                                    duration = formatDuration(itineraryDto.duration),
+                                    duration = formatDuration(durSec),
                                     transportType = TransitMode.TRAIN,
                                     date = startTimeDt.toLocalDate(),
                                     legs = domainLegs,
-                                    transfers = itineraryDto.transfers,
+                                    transfers = (nonWalkCount - 1).coerceAtLeast(0),
                                     price = null,
                                     priceState = PriceState.Idle
                                 )
+                            }
+                            val timeFiltered = if (fromIsMeta && !usedMorningFallback) {
+                                mapped.filter { it.first >= requestedInstant }.ifEmpty { mapped }
+                            } else {
+                                mapped
+                            }
+                            timeFiltered.map { it.second }.distinctBy { j ->
+                                Triple(j.legs.firstOrNull()?.from.orEmpty(), j.legs.lastOrNull()?.to.orEmpty(), "${j.departureTime}-${j.arrivalTime}")
                             }
                         }.getOrDefault(emptyList())
                     }
@@ -500,11 +526,11 @@ class JourneyRepositoryImpl @Inject constructor(
                     val motisTrips = motisDeferred.await()
                     val regioTrips = regioDeferred.await()
 
-                    val filteredTrips = (motisTrips + regioTrips).filter { trip ->
+                    val filteredRegioTrips = regioTrips.filter { trip ->
                         matchesRequestedRoute(trip, fromStationName, toStationName)
                     }
 
-                    val combined = filteredTrips.sortedBy { it.departureTime }
+                    val combined = (motisTrips + filteredRegioTrips).sortedBy { it.departureTime }
                     emit(Result.success(combined))
                 }
             }
