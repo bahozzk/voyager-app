@@ -137,16 +137,7 @@ class AuthViewModel @Inject constructor(
             } catch (e: GetCredentialCancellationException) {
                 _uiState.update { it.copy(isLoading = false) }
             } catch (e: Exception) {
-                if (activity != null) {
-                    authRepository.signInWithGoogleProvider(activity).onSuccess {
-                        _uiState.update { it.copy(isLoading = false) }
-                        _events.emit(AuthEvent.Success)
-                    }.onFailure { err ->
-                        _uiState.update { it.copy(isLoading = false, errorMessage = err.localizedMessage ?: "Google Sign-In failed") }
-                    }
-                } else {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Google Sign-In error") }
-                }
+                _uiState.update { it.copy(isLoading = false, errorMessage = "${e.javaClass.simpleName}: ${e.message}") }
             }
         }
     }
