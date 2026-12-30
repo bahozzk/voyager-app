@@ -1,4 +1,5 @@
 package com.bahoz.voyager.presentation.planner
+import androidx.compose.runtime.mutableStateMapOf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,7 +94,7 @@ fun TripDetailsScreen(
 
     var selectedTabIndex by remember { mutableIntStateOf(0) } // 0 = List, 1 = Map
     var showDeleteTripDialog by remember { mutableStateOf(false) }
-    var undoIteration by remember { mutableIntStateOf(0) }
+    val restoredCounts = remember { mutableStateMapOf<String, Int>() }
 
     if (trip == null) {
         // Trip was deleted or not found
@@ -228,7 +229,11 @@ fun TripDetailsScreen(
                     } else {
                         itemsIndexed(
                             items = trip.journeys,
-                            key = { _, journey -> "${journey.id}_${journey.savedAt}_${undoIteration}" }
+                            key = { _, journey ->
+                                val baseKey = "${journey.id}_${journey.savedAt}"
+                                "${baseKey}_${restoredCounts[baseKey] ?: 0}"
+                            },
+                            contentType = { _, _ -> "saved_journey" }
                         ) { index, journey ->
                             Row(
                                 modifier = Modifier
@@ -301,7 +306,8 @@ fun TripDetailsScreen(
                                                 duration = SnackbarDuration.Short
                                             )
                                             if (result == SnackbarResult.ActionPerformed) {
-                                                undoIteration++
+                                                val restoreKey = "${journeyToRestore.id}_${journeyToRestore.savedAt}"
+                                                restoredCounts[restoreKey] = (restoredCounts[restoreKey] ?: 0) + 1
                                                 plannerViewModel.saveJourneyToTrip(trip.id, journeyToRestore, trip.name)
                                             }
                                         }
