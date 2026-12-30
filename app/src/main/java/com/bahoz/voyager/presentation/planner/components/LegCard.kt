@@ -1,5 +1,7 @@
 package com.bahoz.voyager.presentation.planner.components
 
+import com.bahoz.voyager.core.utils.RailOperatorResolver
+import com.bahoz.voyager.presentation.components.OperatorLogoChip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -239,12 +241,22 @@ fun LegCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f, fill = false)
                         ) {
-                            Icon(
-                                imageVector = getTransportIcon(leg.mode),
-                                contentDescription = leg.mode,
-                                tint = trainAccentColor,
-                                modifier = Modifier.size(VoyagerTokens.IconSpec.sizeSm)
-                            )
+                            val operatorBrand = remember(leg.agencyName, trainIdentity) {
+                                RailOperatorResolver.resolve(leg.agencyName, trainIdentity)
+                            }
+                            if (operatorBrand != null) {
+                                OperatorLogoChip(
+                                    brand = operatorBrand,
+                                    height = 20.dp
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = getTransportIcon(leg.mode),
+                                    contentDescription = leg.mode,
+                                    tint = trainAccentColor,
+                                    modifier = Modifier.size(VoyagerTokens.IconSpec.sizeSm)
+                                )
+                            }
                             Spacer(Modifier.width(VoyagerTokens.Spacing.xs))
                             Text(
                                 text = trainIdentity,
