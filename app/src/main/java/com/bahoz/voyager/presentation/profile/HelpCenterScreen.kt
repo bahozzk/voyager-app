@@ -93,8 +93,12 @@ fun HelpCenterScreen(
                 )
             }
 
-            items(faqs) { faq ->
-                FaqExpandableCard(faq = faq)
+            items(
+                count = faqs.size,
+                key = { it },
+                contentType = { "faq" }
+            ) { index ->
+                FaqExpandableCard(faq = faqs[index])
             }
         }
     }

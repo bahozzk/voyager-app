@@ -1,4 +1,7 @@
 package com.bahoz.voyager.presentation.search
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.translate
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -179,6 +182,16 @@ fun JourneyResultsScreen(
         ) {
             when (val state = resultsState) {
                 is ResultsState.Loading -> {
+                    val shimmerTransition = rememberInfiniteTransition(label = "results_shimmer")
+                    val shimmerProgress = shimmerTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 1f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+                            repeatMode = RepeatMode.Restart
+                        ),
+                        label = "results_shimmer_progress"
+                    )
                     LazyColumn(
                         contentPadding = PaddingValues(
                             horizontal = VoyagerTokens.Spacing.md,
@@ -186,8 +199,12 @@ fun JourneyResultsScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.sm)
                     ) {
-                        items(4) {
-                            ShimmerItineraryCard()
+                        items(
+                            count = 4,
+                            key = { "shimmer_$it" },
+                            contentType = { "shimmer" }
+                        ) {
+                            ShimmerItineraryCard(progressProvider = shimmerProgress::value)
                         }
                     }
                 }
@@ -199,12 +216,16 @@ fun JourneyResultsScreen(
                         // ──────────────────────────────────────────────────
                         // Client-side Presentation Derivations (UI Layer only)
                         // ──────────────────────────────────────────────────
-                        val fastestId = remember(state.itineraries) {
-                            state.itineraries.minByOrNull { journey ->
+                        val durationMinutesById = remember(state.itineraries) {
+                            state.itineraries.associate { journey ->
                                 val hours = journey.duration.substringBefore("h").trim().toIntOrNull() ?: 0
                                 val minutes = journey.duration.substringAfter("h").substringBefore("m").trim().toIntOrNull() ?: 0
-                                hours * 60 + minutes
-                            }?.id
+                                journey.id to (hours * 60 + minutes)
+                            }
+                        }
+
+                        val fastestId = remember(state.itineraries, durationMinutesById) {
+                            state.itineraries.minByOrNull { durationMinutesById[it.id] ?: Int.MAX_VALUE }?.id
                         }
 
                         val fewestTransfersId = remember(state.itineraries) {
@@ -218,14 +239,10 @@ fun JourneyResultsScreen(
                         }
 
                         // Sorted list according to active UI sort chip
-                        val sortedItineraries = remember(state.itineraries, activeSort) {
+                        val sortedItineraries = remember(state.itineraries, activeSort, durationMinutesById) {
                             when (activeSort) {
                                 ItinerarySortOption.EARLIEST -> state.itineraries.sortedBy { it.departureTime }
-                                ItinerarySortOption.FASTEST -> state.itineraries.sortedBy { journey ->
-                                    val hours = journey.duration.substringBefore("h").trim().toIntOrNull() ?: 0
-                                    val minutes = journey.duration.substringAfter("h").substringBefore("m").trim().toIntOrNull() ?: 0
-                                    hours * 60 + minutes
-                                }
+                                ItinerarySortOption.FASTEST -> state.itineraries.sortedBy { durationMinutesById[it.id] ?: Int.MAX_VALUE }
                                 ItinerarySortOption.FEWEST_TRANSFERS -> state.itineraries.sortedBy { it.transfers }
                             }
                         }
@@ -238,7 +255,7 @@ fun JourneyResultsScreen(
                             verticalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.sm)
                         ) {
                             // QoL Sort Bar Chips
-                            item {
+                            item(key = "sort_bar", contentType = "sort_bar") {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -266,7 +283,8 @@ fun JourneyResultsScreen(
 
                             items(
                                 items = sortedItineraries,
-                                key = { it.id }
+                                key = { it.id },
+                                contentType = { "itinerary" }
                             ) { journey ->
                                 ItineraryCard(
                                     journey = journey,
@@ -280,7 +298,7 @@ fun JourneyResultsScreen(
                                 )
                             }
 
-                            item {
+                            item(key = "bottom_spacer", contentType = "spacer") {
                                 Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.xl))
                             }
                         }
@@ -369,43 +387,51 @@ fun SortFilterChip(
 }
 
 @Composable
-fun ShimmerItineraryCard() {
+fun ShimmerItineraryCard(
+    progressProvider: (() -> Float)? = null
+) {
     val palette = VoyagerTokens.Palette
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer_translate"
-    )
-
-    val brush = Brush.linearGradient(
-        colors = listOf(
-            palette.surface.default,
-            palette.surface.hover,
-            palette.surface.default
-        ),
-        start = Offset(translateAnim - 300f, translateAnim - 300f),
-        end = Offset(translateAnim, translateAnim)
-    )
+    val resolvedProgress: () -> Float = if (progressProvider != null) {
+        progressProvider
+    } else {
+        val transition = rememberInfiniteTransition(label = "shimmer")
+        val anim = transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "shimmer_translate"
+        )
+        anim::value
+    }
+    val baseColor = palette.surface.default
+    val highlightColor = palette.surface.hover
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(150.dp)
             .clip(RoundedCornerShape(VoyagerTokens.Radius.lg))
-            .background(palette.surface.default)
+            .drawWithCache {
+                val bandWidth = size.width * 0.65f
+                val bandBrush = Brush.linearGradient(
+                    colors = listOf(Color.Transparent, highlightColor, Color.Transparent),
+                    start = Offset.Zero,
+                    end = Offset(bandWidth, size.height * 0.35f)
+                )
+                val bandSize = Size(bandWidth, size.height)
+                onDrawBehind {
+                    drawRect(color = baseColor)
+                    val offsetX = -bandWidth + (size.width + bandWidth) * resolvedProgress()
+                    translate(left = offsetX) {
+                        drawRect(brush = bandBrush, size = bandSize)
+                    }
+                }
+            }
             .border(1.dp, palette.border.subtle, RoundedCornerShape(VoyagerTokens.Radius.lg))
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush)
-        )
-    }
+    )
 }
 
 @Composable

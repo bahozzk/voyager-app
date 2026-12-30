@@ -185,7 +185,11 @@ fun JourneyDetailsScreen(
                         JourneySummaryHeader(journey = j)
                     }
 
-                    itemsIndexed(transitLegs) { index, leg ->
+                    itemsIndexed(
+                        items = transitLegs,
+                        key = { index, leg -> "${index}_${leg.startTime}_${leg.endTime}" },
+                        contentType = { _, _ -> "leg" }
+                    ) { index, leg ->
                         LegCard(
                             leg = leg,
                             isFirstLeg = index == 0

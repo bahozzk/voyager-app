@@ -570,7 +570,11 @@ fun HomeScreenContent(
                     contentPadding = PaddingValues(horizontal = VoyagerTokens.Spacing.md),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    itemsIndexed(categories) { index, categoryRes ->
+                    itemsIndexed(
+                        items = categories,
+                        key = { _, categoryRes -> categoryRes },
+                        contentType = { _, _ -> "category_chip" }
+                    ) { index, categoryRes ->
                         val isSelected = index == selectedCategoryIndex
                         Box(
                             modifier = Modifier

@@ -68,7 +68,11 @@ fun SaveToTripDialog(
                             .heightIn(max = 240.dp)
                     ) {
                         LazyColumn {
-                            items(trips) { trip ->
+                            items(
+                                items = trips,
+                                key = { it.id },
+                                contentType = { "trip_option" }
+                            ) { trip ->
                                 ListItem(
                                     headlineContent = {
                                         Text(

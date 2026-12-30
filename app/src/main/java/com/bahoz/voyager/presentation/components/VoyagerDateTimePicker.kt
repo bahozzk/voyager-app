@@ -1,4 +1,7 @@
 package com.bahoz.voyager.presentation.components
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -657,8 +660,14 @@ private fun TumblerWheel(
         modifier = modifier.fillMaxHeight(),
         contentPadding = PaddingValues(vertical = itemHeight)
     ) {
-        items(items.size) { index ->
-            val isSelected = listState.firstVisibleItemIndex == index
+        items(
+            count = items.size,
+            key = { it },
+            contentType = { "wheel_item" }
+        ) { index ->
+            val isSelected by remember(listState, index) {
+                derivedStateOf { listState.firstVisibleItemIndex == index }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
