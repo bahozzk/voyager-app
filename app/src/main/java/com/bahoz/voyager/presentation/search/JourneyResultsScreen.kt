@@ -166,6 +166,7 @@ fun JourneyResultsScreen(
                 onOpenTimePicker = { showTimePicker = true },
                 onDayChange = { daysDelta ->
                     viewModel.onDateTimeChanged(searchState.departureDateTime.plusDays(daysDelta))
+                    viewModel.planJourney()
                 },
                 onUpdateResults = {
                     isSearchExpanded = false

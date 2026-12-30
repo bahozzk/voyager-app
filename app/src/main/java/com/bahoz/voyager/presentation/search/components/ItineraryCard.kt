@@ -376,14 +376,22 @@ fun ItineraryCard(
                     Text(
                         text = stringResource(R.string.results_direct),
                         style = VoyagerTokens.Type.caption.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color(0xFF10B981)
+                        color = Color(0xFF10B981),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
                 } else {
                     Text(
                         text = if (journey.transfers == 1) stringResource(R.string.results_transfer_count, 1)
                         else stringResource(R.string.results_transfers_count, journey.transfers),
                         style = VoyagerTokens.Type.caption,
-                        color = palette.text.secondary
+                        color = palette.text.secondary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
                 }
             }

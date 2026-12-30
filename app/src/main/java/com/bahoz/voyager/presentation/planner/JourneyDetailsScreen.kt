@@ -345,7 +345,10 @@ fun JourneySummaryHeader(journey: Journey) {
                             text = if (journey.transfers == 1) stringResource(R.string.results_transfer_count, 1)
                             else stringResource(R.string.results_transfers_count, journey.transfers),
                             style = VoyagerTokens.Type.caption,
-                            color = palette.text.secondary
+                            color = palette.text.secondary,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -542,7 +545,10 @@ fun TransferGap(duration: Duration) {
                     Text(
                         text = stringResource(R.string.details_transfer, formattedDuration),
                         style = VoyagerTokens.Type.caption,
-                        color = palette.text.secondary
+                        color = palette.text.secondary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
