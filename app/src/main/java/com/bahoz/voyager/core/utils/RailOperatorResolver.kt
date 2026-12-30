@@ -1,0 +1,100 @@
+package com.bahoz.voyager.core.utils
+
+import androidx.compose.ui.graphics.Color
+import java.util.Locale
+
+data class RailOperatorBrand(
+    val id: String,
+    val badgeText: String,
+    val assetFile: String?,
+    val bgColor: Color,
+    val fgColor: Color
+)
+
+object RailOperatorResolver {
+    private val SNCF = RailOperatorBrand("sncf", "SNCF", "logo_sncf.svg", Color(0xFFC6005F), Color.White)
+    private val OUIGO = RailOperatorBrand("ouigo", "OUIGO", "logo_ouigo.svg", Color(0xFF0095D9), Color.White)
+    private val LYRIA = RailOperatorBrand("lyria", "LYRIA", "logo_lyria.svg", Color(0xFF002B5C), Color.White)
+    private val DB = RailOperatorBrand("db", "DB", "logo_db.svg", Color(0xFFEC0016), Color.White)
+    private val FLIX = RailOperatorBrand("flix", "FLIX", "logo_flix.svg", Color(0xFF73D700), Color(0xFF0E2912))
+    private val RENFE = RailOperatorBrand("renfe", "renfe", "logo_renfe.svg", Color(0xFF7B0051), Color.White)
+    private val IRYO = RailOperatorBrand("iryo", "iryo", "logo_iryo.svg", Color(0xFFD91E2A), Color.White)
+    private val TRENITALIA = RailOperatorBrand("trenitalia", "TI", "logo_trenitalia.svg", Color(0xFF006341), Color.White)
+    private val ITALO = RailOperatorBrand("italo", "italo", "logo_italo.svg", Color(0xFF9E1B32), Color.White)
+    private val TRENORD = RailOperatorBrand("trenord", "TN", "logo_trenord.svg", Color(0xFF00843D), Color.White)
+    private val SBB = RailOperatorBrand("sbb", "SBB", "logo_sbb.svg", Color(0xFFEB0000), Color.White)
+    private val OBB = RailOperatorBrand("obb", "ÖBB", "logo_obb.svg", Color(0xFFD5001C), Color.White)
+    private val WESTBAHN = RailOperatorBrand("westbahn", "WB", "logo_westbahn.svg", Color(0xFF004F9F), Color.White)
+    private val EUROSTAR = RailOperatorBrand("eurostar", "★", "logo_eurostar.svg", Color(0xFF0B1F3A), Color(0xFFFFD100))
+    private val NS = RailOperatorBrand("ns", "NS", "logo_ns.svg", Color(0xFFFFC917), Color(0xFF003082))
+    private val SNCB = RailOperatorBrand("sncb", "SNCB", "logo_sncb.svg", Color(0xFF0056A4), Color.White)
+    private val CD = RailOperatorBrand("cd", "ČD", "logo_cd.svg", Color(0xFF005CA9), Color.White)
+    private val REGIOJET = RailOperatorBrand("regiojet", "RJ", "logo_regiojet.svg", Color(0xFFF6C200), Color(0xFF1A1A1A))
+    private val PKP = RailOperatorBrand("pkp", "PKP", "logo_pkp.svg", Color(0xFF0054A6), Color.White)
+    private val MAV = RailOperatorBrand("mav", "MÁV", "logo_mav.svg", Color(0xFF0055A4), Color.White)
+    private val HZ = RailOperatorBrand("hz", "HŽ", "logo_hz.svg", Color(0xFF003D82), Color.White)
+    private val SJ = RailOperatorBrand("sj", "SJ", "logo_sj.svg", Color(0xFF007A33), Color.White)
+    private val VY = RailOperatorBrand("vy", "Vy", "logo_vy.svg", Color(0xFF008450), Color.White)
+    private val TCDD = RailOperatorBrand("tcdd", "TCDD", "logo_tcdd.svg", Color(0xFF005596), Color.White)
+    private val BLABLACAR = RailOperatorBrand("blablacar", "BBC", "logo_blablacar_bus.svg", Color(0xFF00AFF5), Color.White)
+    private val ITABUS = RailOperatorBrand("itabus", "ITA", null, Color(0xFF0055B8), Color.White)
+
+    fun resolve(agencyName: String?, lineName: String?): RailOperatorBrand? {
+        val a = agencyName?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        val l = lineName?.trim()?.uppercase(Locale.ROOT).orEmpty()
+
+        if (a.isNotEmpty()) {
+            when {
+                "lyria" in a -> return LYRIA
+                "ouigo" in a -> return OUIGO
+                "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
+                "flix" in a -> return FLIX
+                "db " in a || "deutsche bahn" in a || a == "db" || "db regio" in a -> return DB
+                "iryo" in a -> return IRYO
+                "renfe" in a -> return RENFE
+                "trenord" in a -> return TRENORD
+                "trenitalia" in a -> return TRENITALIA
+                "italo" in a || "ntv" in a -> return ITALO
+                "sbb" in a || "cff" in a || "ffs" in a || "bls" in a || "sob" in a || "rhb" in a -> return SBB
+                "westbahn" in a -> return WESTBAHN
+                "öbb" in a || "obb" in a || "oebb" in a -> return OBB
+                "eurostar" in a || "thalys" in a -> return EUROSTAR
+                "ns " in a || "nederlandse spoorwegen" in a || a == "ns" -> return NS
+                "sncb" in a || "nmbs" in a -> return SNCB
+                "čd" in a || "ceske drahy" in a || "české dráhy" in a -> return CD
+                "regiojet" in a -> return REGIOJET
+                "pkp" in a -> return PKP
+                "máv" in a || "mav" in a -> return MAV
+                "hž" in a || "hzpp" in a -> return HZ
+                a == "sj" || "sj ab" in a -> return SJ
+                a == "vy" || "vy gruppen" in a || "entur" in a -> return VY
+                "tcdd" in a -> return TCDD
+                "blablacar" in a || "blablabus" in a -> return BLABLACAR
+                "itabus" in a -> return ITABUS
+            }
+        }
+
+        if (l.isNotEmpty()) {
+            when {
+                l.startsWith("LYRIA") -> return LYRIA
+                l.startsWith("OUIGO") -> return OUIGO
+                l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCIT") -> return SNCF
+                l.startsWith("FLIXBUS") || l.startsWith("FLIXTRAIN") || l.startsWith("FLX") -> return FLIX
+                l.startsWith("EUROSTAR") || l.startsWith("THALYS") -> return EUROSTAR
+                l.startsWith("IRYO") -> return IRYO
+                l.startsWith("AVE") || l.startsWith("AVLO") || l.startsWith("ALVIA") || l.startsWith("EUROMED") || l.startsWith("AVANT") -> return RENFE
+                l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
+                l.startsWith("ITALO") -> return ITALO
+                l.startsWith("ICE") || l.startsWith("RE ") || l.startsWith("RB ") -> return DB
+                l.startsWith("WB ") || l.startsWith("WESTBAHN") -> return WESTBAHN
+                l.startsWith("RJX") || l.startsWith("RAILJET") || l.startsWith("NJ ") || l.startsWith("NIGHTJET") -> return OBB
+                l.startsWith("YHT") || l.startsWith("TCDD") -> return TCDD
+                l.startsWith("SBB") -> return SBB
+                l.startsWith("REGIOJET") -> return REGIOJET
+                l.startsWith("BLABLACAR") -> return BLABLACAR
+                l.startsWith("ITABUS") -> return ITABUS
+            }
+        }
+        return null
+    }
+}

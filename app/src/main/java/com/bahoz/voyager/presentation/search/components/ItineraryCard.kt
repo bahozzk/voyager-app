@@ -46,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bahoz.voyager.R
 import com.bahoz.voyager.core.theme.VoyagerTokens
+import com.bahoz.voyager.core.utils.RailOperatorResolver
 import com.bahoz.voyager.core.utils.StationNameFormatter
+import com.bahoz.voyager.presentation.components.OperatorLogoChip
 import com.bahoz.voyager.core.utils.TransportModeFormatter
 import com.bahoz.voyager.domain.models.Journey
 import com.bahoz.voyager.domain.models.TransitMode
@@ -62,11 +64,14 @@ import java.util.Locale
 fun OperatorBrandBadge(
     smartTrainName: String,
     transportType: TransitMode,
+    agencyName: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val palette = VoyagerTokens.Palette
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val isBus = transportType == TransitMode.BUS
+    val brand = remember(agencyName, smartTrainName) {
+        RailOperatorResolver.resolve(agencyName, smartTrainName)
+    }
     val isHighSpeed = remember(smartTrainName) {
         val upper = smartTrainName.uppercase()
         upper.contains("TGV") || upper.contains("ICE") || upper.contains("AVE") ||
@@ -74,7 +79,7 @@ fun OperatorBrandBadge(
         upper.contains("RAILJET") || upper.contains("HIGH-SPEED")
     }
 
-    val accentColor = when {
+    val accentColor = brand?.bgColor ?: when {
         isBus -> Color(0xFF10B981)
         isHighSpeed -> Color(0xFFFF5722)
         else -> Color(0xFF38BDF8)
@@ -90,27 +95,28 @@ fun OperatorBrandBadge(
             .clip(RoundedCornerShape(6.dp))
             .background(badgeBg)
             .border(1.dp, badgeBorder, RoundedCornerShape(6.dp))
-            .padding(end = 8.dp)
+            .padding(start = if (brand != null) 2.dp else 0.dp, end = 8.dp)
             .height(24.dp)
     ) {
-        // Accent bar on left
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .fillMaxHeight()
-                .background(accentColor)
-        )
-
-        Spacer(modifier = Modifier.width(6.dp))
-
-        Icon(
-            imageVector = if (isBus) Icons.Outlined.DirectionsBus else Icons.Outlined.Train,
-            contentDescription = null,
-            tint = accentColor,
-            modifier = Modifier.size(13.dp)
-        )
-
-        Spacer(modifier = Modifier.width(5.dp))
+        if (brand != null) {
+            OperatorLogoChip(brand = brand, height = 19.dp)
+            Spacer(modifier = Modifier.width(6.dp))
+        } else {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .background(accentColor)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = if (isBus) Icons.Outlined.DirectionsBus else Icons.Outlined.Train,
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+        }
 
         Text(
             text = smartTrainName,
@@ -299,9 +305,13 @@ fun ItineraryCard(
                 horizontalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.xs),
                 modifier = Modifier.weight(1f, fill = false)
             ) {
+                val primaryLeg = remember(journey) {
+                    TransportModeFormatter.selectPrimaryTransitLeg(journey.legs, journey.transportType)
+                }
                 OperatorBrandBadge(
                     smartTrainName = smartTrainName,
-                    transportType = journey.transportType
+                    transportType = journey.transportType,
+                    agencyName = primaryLeg?.agencyName
                 )
 
                 // Inline Badges right next to operator badge

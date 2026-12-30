@@ -84,6 +84,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.osmdroid.android)
     implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
     implementation(libs.converter.gson)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)

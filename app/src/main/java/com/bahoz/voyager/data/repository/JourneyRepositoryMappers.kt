@@ -66,6 +66,7 @@ import kotlin.math.abs
             headsign = headsign,
             lineName = displayName?.trim()?.takeIf { it.isNotBlank() } ?: routeShortName?.trim()?.takeIf { it.isNotBlank() },
             tripShortName = tripShortName?.trim()?.takeIf { it.isNotBlank() },
+            agencyName = agencyName?.trim()?.takeIf { it.isNotBlank() },
             intermediateStops = intermediateStops?.map { StationNameFormatter.format(it.name) } ?: emptyList(),
             intermediateLocations = stopLocations,
             stops = stopsList,

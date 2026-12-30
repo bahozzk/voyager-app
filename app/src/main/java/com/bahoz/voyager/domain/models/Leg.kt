@@ -28,6 +28,7 @@ data class Leg(
     val headsign: String? = null,
     val lineName: String? = null,
     val tripShortName: String? = null,
+    val agencyName: String? = null,
     val intermediateStops: List<String> = emptyList(),
     val intermediateLocations: List<StopLocation> = emptyList(),
     val stops: List<IntermediateStop> = emptyList(),
