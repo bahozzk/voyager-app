@@ -161,8 +161,8 @@ fun ProfileScreen(
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
-                        color = palette.border.subtle,
-                        modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                        color = palette.border.subtle.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.Translate,
@@ -184,8 +184,8 @@ fun ProfileScreen(
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
-                        color = palette.border.subtle,
-                        modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                        color = palette.border.subtle.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.CloudDownload,
@@ -207,8 +207,8 @@ fun ProfileScreen(
                     )
                     HorizontalDivider(
                         thickness = 0.5.dp,
-                        color = palette.border.subtle,
-                        modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                        color = palette.border.subtle.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(start = 62.dp, end = 14.dp)
                     )
                     UniformSettingRow(
                         icon = Icons.Outlined.Info,
@@ -264,12 +264,11 @@ private fun ElevatedProfileHeroCard(
 
     VoyagerGlassCard(
         onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = VoyagerTokens.Spacing.xs),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -353,7 +352,10 @@ private fun SettingsSectionGroup(
             modifier = Modifier.padding(start = 6.dp, bottom = VoyagerTokens.Spacing.xs)
         )
 
-        VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
+        VoyagerGlassCard(
+            contentPadding = PaddingValues(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             content()
         }
     }
@@ -388,7 +390,7 @@ private fun UniformSettingRow(
                 indication = ripple(color = if (isDestructive) palette.semantic.dangerFg.copy(alpha = 0.15f) else palette.brand.c500.copy(alpha = 0.08f)),
                 onClick = onClick
             )
-            .padding(horizontal = VoyagerTokens.Spacing.sm),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -413,9 +415,9 @@ private fun UniformSettingRow(
                 )
             }
 
-            Spacer(modifier = Modifier.width(VoyagerTokens.Spacing.md))
+            Spacer(modifier = Modifier.width(12.dp))
 
-            Column {
+            Column(modifier = Modifier.padding(end = 8.dp)) {
                 Text(
                     text = title,
                     style = VoyagerTokens.Type.bodyBold,
