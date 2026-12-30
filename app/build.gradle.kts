@@ -25,8 +25,12 @@ android {
 
     buildTypes {
         release {
+            // Sabit VOYAGER_FIXED_KEYSTORE ile (~/.android/debug.keystore) imzalar; silmeden güncelleme sürer.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
-                enable = false
+                enable = project.providers.gradleProperty("enableR8")
+                    .map { it.toBoolean() }
+                    .getOrElse(false)
             }
         }
     }
