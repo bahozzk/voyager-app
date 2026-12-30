@@ -113,6 +113,7 @@ private fun FaqExpandableCard(faq: FaqItem) {
 
     VoyagerGlassCard(
         onClick = { expanded = !expanded },
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

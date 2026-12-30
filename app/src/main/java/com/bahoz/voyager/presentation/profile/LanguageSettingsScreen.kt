@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -87,6 +88,7 @@ fun LanguageSettingsScreen(
 
             item {
                 VoyagerGlassCard(
+                    contentPadding = PaddingValues(vertical = 4.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     // 1. System Default Option
@@ -98,7 +100,7 @@ fun LanguageSettingsScreen(
                                 viewModel.setLanguage("system")
                                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
                             }
-                            .padding(horizontal = VoyagerTokens.Spacing.md, vertical = VoyagerTokens.Spacing.md),
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -134,8 +136,9 @@ fun LanguageSettingsScreen(
                     }
 
                     HorizontalDivider(
-                        thickness = 1.dp,
-                        color = palette.border.subtle
+                        thickness = 0.5.dp,
+                        color = palette.border.subtle.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(start = 56.dp, end = 16.dp)
                     )
 
                     // 2. Explicit Language Options
@@ -149,7 +152,7 @@ fun LanguageSettingsScreen(
                                     val appLocale = LocaleListCompat.forLanguageTags(lang.code)
                                     AppCompatDelegate.setApplicationLocales(appLocale)
                                 }
-                                .padding(horizontal = VoyagerTokens.Spacing.md, vertical = VoyagerTokens.Spacing.md),
+                                .padding(horizontal = 16.dp, vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -186,8 +189,9 @@ fun LanguageSettingsScreen(
 
                         if (index < languages.lastIndex) {
                             HorizontalDivider(
-                                thickness = 1.dp,
-                                color = palette.border.subtle
+                                thickness = 0.5.dp,
+                                color = palette.border.subtle.copy(alpha = 0.6f),
+                                modifier = Modifier.padding(start = 56.dp, end = 16.dp)
                             )
                         }
                     }

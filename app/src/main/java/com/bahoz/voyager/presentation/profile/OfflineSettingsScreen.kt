@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -78,11 +79,11 @@ fun OfflineSettingsScreen(
                 modifier = Modifier.padding(start = 6.dp)
             )
 
-            VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
+            VoyagerGlassCard(contentPadding = PaddingValues(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = VoyagerTokens.Spacing.sm, vertical = VoyagerTokens.Spacing.xs),
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -90,9 +91,9 @@ fun OfflineSettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(CircleShape)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(palette.surface.sunken)
-                                .border(1.dp, palette.border.subtle, CircleShape),
+                                .border(1.dp, palette.border.subtle, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -133,7 +134,7 @@ fun OfflineSettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = VoyagerTokens.Spacing.sm, vertical = VoyagerTokens.Spacing.xs),
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -141,9 +142,9 @@ fun OfflineSettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(CircleShape)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(palette.surface.sunken)
-                                .border(1.dp, palette.border.subtle, CircleShape),
+                                .border(1.dp, palette.border.subtle, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -213,11 +214,11 @@ fun OfflineSettingsScreen(
                 modifier = Modifier.padding(start = 6.dp)
             )
 
-            VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
+            VoyagerGlassCard(contentPadding = PaddingValues(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = VoyagerTokens.Spacing.sm, vertical = VoyagerTokens.Spacing.sm),
+                        .padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -250,7 +251,7 @@ fun OfflineSettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = VoyagerTokens.Spacing.sm, vertical = VoyagerTokens.Spacing.sm),
+                        .padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

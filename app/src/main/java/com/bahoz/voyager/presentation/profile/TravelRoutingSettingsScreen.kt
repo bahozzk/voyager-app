@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.EventSeat
@@ -62,7 +63,7 @@ fun TravelRoutingSettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(palette.bg.base)
-                .padding(horizontal = VoyagerTokens.Spacing.md, vertical = VoyagerTokens.Spacing.sm),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.lg)
         ) {
             Text(
@@ -72,7 +73,7 @@ fun TravelRoutingSettingsScreen(
                 modifier = Modifier.padding(start = 6.dp)
             )
 
-            VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
+            VoyagerGlassCard(contentPadding = PaddingValues(vertical = 4.dp), modifier = Modifier.fillMaxWidth()) {
                 SettingToggleRow(
                     icon = Icons.Outlined.EventSeat,
                     title = stringResource(R.string.setting_avoid_reservations),
@@ -83,7 +84,7 @@ fun TravelRoutingSettingsScreen(
                 HorizontalDivider(
                     thickness = 0.5.dp,
                     color = palette.border.subtle,
-                    modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                    modifier = Modifier.padding(start = 64.dp, end = 14.dp)
                 )
                 SettingToggleRow(
                     icon = Icons.Outlined.Timeline,
@@ -95,7 +96,7 @@ fun TravelRoutingSettingsScreen(
                 HorizontalDivider(
                     thickness = 0.5.dp,
                     color = palette.border.subtle,
-                    modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                    modifier = Modifier.padding(start = 64.dp, end = 14.dp)
                 )
                 SettingToggleRow(
                     icon = Icons.Outlined.AccessTime,
@@ -107,7 +108,7 @@ fun TravelRoutingSettingsScreen(
                 HorizontalDivider(
                     thickness = 0.5.dp,
                     color = palette.border.subtle,
-                    modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md)
+                    modifier = Modifier.padding(start = 64.dp, end = 14.dp)
                 )
                 SettingToggleRow(
                     icon = Icons.Outlined.Notifications,
@@ -135,7 +136,7 @@ private fun SettingToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = VoyagerTokens.Spacing.md, vertical = VoyagerTokens.Spacing.sm),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -146,9 +147,9 @@ private fun SettingToggleRow(
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(palette.surface.sunken)
-                    .border(1.dp, palette.border.subtle, CircleShape),
+                    .border(1.dp, palette.border.subtle, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -159,9 +160,8 @@ private fun SettingToggleRow(
                 )
             }
 
-            Spacer(modifier = Modifier.width(VoyagerTokens.Spacing.sm))
-
-            Column {
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.padding(end = 10.dp)) {
                 Text(
                     text = title,
                     style = VoyagerTokens.Type.bodyBold,
