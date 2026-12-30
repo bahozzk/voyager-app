@@ -73,3 +73,8 @@
 # Coroutines
 -dontwarn java.lang.instrument.**
 -dontwarn sun.misc.**
+
+# kotlinx-serialization-core 1.9.0 references Kotlin 2.2+ kotlin.time.Instant
+# while kotlin-stdlib is pinned to 2.1.10 in app/build.gradle.kts.
+-dontwarn kotlin.time.Instant
+-dontwarn kotlin.time.Instant$Companion
