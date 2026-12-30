@@ -170,16 +170,20 @@ class AuthViewModel @Inject constructor(
                 } catch (e: Exception) {
                     if (e is GetCredentialCancellationException) throw e
                     // Fallback: Klasik Google ile Giriş ekranını zorla aç
-                    val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(serverClientId)
-                        .build()
-                    val fallbackRequest = GetCredentialRequest.Builder()
-                        .addCredentialOption(signInWithGoogleOption)
-                        .build()
+                    val googleIdOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(serverClientId)
+                    .setAutoSelectEnabled(false)
+                    .build()
 
-                    withTimeout(15_000L) {
-                        credentialManager.getCredential(context = activityContext, request = fallbackRequest)
-                    }
-                }
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
+
+                val response = credentialManager.getCredential(
+                    context = activityContext,
+                    request = request
+                )
 
                 val credential = response.credential
                 if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
