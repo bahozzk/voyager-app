@@ -118,7 +118,7 @@ fun OfflineSettingsScreen(
                         }
                     }
                     Text(
-                        text = if (cacheCleared) "0 MB" else "38.4 MB", maxLines = 1, softWrap = false,
+                        text = if (cacheCleared) "0 MB" else "38.4 MB",
                         maxLines = 1,
                         softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
@@ -171,7 +171,7 @@ fun OfflineSettingsScreen(
                         }
                     }
                     Text(
-                        text = "12.1 MB", maxLines = 1, softWrap = false,
+                        text = "12.1 MB",
                         maxLines = 1,
                         softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
@@ -192,7 +192,7 @@ fun OfflineSettingsScreen(
                     .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
                             contentDescription = null,
