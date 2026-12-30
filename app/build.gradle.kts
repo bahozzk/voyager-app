@@ -30,7 +30,7 @@ android {
             optimization {
                 enable = project.providers.gradleProperty("enableR8")
                     .map { it.toBoolean() }
-                    .getOrElse(false)
+                    .getOrElse(true)
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

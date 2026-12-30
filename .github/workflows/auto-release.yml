@@ -14,10 +14,10 @@ on:
         required: false
         default: 'v1.0-dev'
       enable_r8:
-        description: 'R8 optimizasyonunu aç (build uzar, ProGuard kuralları gerekir)'
+        description: 'R8 optimizasyonunu kullan (varsayılan: açık)'
         required: false
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -55,22 +55,22 @@ jobs:
       - name: Firebase Yapılandırmasını Ekle
         run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -d > app/google-services.json
 
-      - name: Hızlı Release APK Derle
+      - name: Release APK Derle (R8)
         run: |
           chmod +x gradlew
-          if [ "${{ github.event.inputs.enable_r8 }}" = "true" ]; then
-            ./gradlew assembleRelease -PenableR8=true
-          else
+          if [ "${{ github.event.inputs.enable_r8 }}" = "false" ]; then
             ./gradlew assembleRelease -PenableR8=false
+          else
+            ./gradlew assembleRelease -PenableR8=true
           fi
 
       - name: APK İsmini Hazırla
         id: apk
         run: |
           SRC="app/build/outputs/apk/release/app-release.apk"
-          SUFFIX=""
-          if [ "${{ github.event.inputs.enable_r8 }}" = "true" ]; then
-            SUFFIX="-r8"
+          SUFFIX="-r8"
+          if [ "${{ github.event.inputs.enable_r8 }}" = "false" ]; then
+            SUFFIX="-nor8"
           fi
           NAME="Voyager-${RELEASE_TAG}-b${{ github.run_number }}${SUFFIX}.apk"
           DST="app/build/outputs/apk/release/${NAME}"
@@ -106,7 +106,7 @@ jobs:
           name: "Voyager ${{ env.RELEASE_TAG }} (Son Build: #${{ github.run_number }})"
           body: |
             **Son Build:** `#${{ github.run_number }}` (`${{ steps.apk.outputs.name }}`, ${{ steps.apk.outputs.size }})
-            **R8:** `${{ github.event.inputs.enable_r8 || 'false' }}`
+            **R8:** `${{ github.event.inputs.enable_r8 || 'true' }}`
             **Commit:** ${{ github.event.head_commit.message || 'Manuel derleme' }}
             **Commit SHA:** `${{ github.sha }}`
           files: ${{ steps.apk.outputs.path }}
