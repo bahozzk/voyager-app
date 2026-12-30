@@ -12,6 +12,7 @@ interface AuthRepository {
     suspend fun signUpWithEmail(email: String, password: String, displayName: String? = null): Result<AuthUser>
     suspend fun sendPasswordResetEmail(email: String): Result<Unit>
     suspend fun signInWithGoogle(idToken: String): Result<AuthUser>
+    suspend fun signInWithGoogleProvider(activity: android.app.Activity): Result<AuthUser>
     suspend fun signInWithFacebook(accessToken: String): Result<AuthUser>
     suspend fun continueAsGuest(): Result<AuthUser>
     suspend fun signOut()

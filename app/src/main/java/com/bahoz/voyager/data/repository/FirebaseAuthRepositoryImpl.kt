@@ -191,4 +191,17 @@ class FirebaseAuthRepositoryImpl @Inject constructor(
             isAnonymous = isAnonymous
         )
     }
+
+    override suspend fun signInWithGoogleProvider(activity: android.app.Activity): Result<AuthUser> {
+        return try {
+            val provider = com.google.firebase.auth.OAuthProvider.newBuilder("google.com").build()
+            val pending = firebaseAuth.pendingAuthResult
+            val res = if (pending != null) pending.await() else firebaseAuth.startActivityForSignInWithProvider(activity, provider).await()
+            val user = res.user?.toDomain() ?: return Result.failure(Exception("Google Sign-In failed"))
+            setLocalGuest(false)
+            Result.success(user)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

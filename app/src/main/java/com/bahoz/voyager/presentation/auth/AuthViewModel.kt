@@ -3,13 +3,10 @@ package com.bahoz.voyager.presentation.auth
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.GetCredentialException
-import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bahoz.voyager.R
@@ -19,16 +16,9 @@ import com.bahoz.voyager.domain.repository.AuthRepository
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 
 data class AuthUiState(
@@ -55,11 +45,7 @@ class AuthViewModel @Inject constructor(
     val events: SharedFlow<AuthEvent> = _events.asSharedFlow()
 
     val authState: StateFlow<AuthState> = authRepository.authState
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.Eagerly,
-            initialValue = AuthState.Loading
-        )
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AuthState.Loading)
 
     val currentUser: AuthUser?
         get() = authRepository.currentUser
@@ -68,13 +54,8 @@ class AuthViewModel @Inject constructor(
         _uiState.update { it.copy(isLoginMode = !it.isLoginMode, errorMessage = null, infoMessage = null) }
     }
 
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
-    }
-
-    fun clearInfoMessage() {
-        _uiState.update { it.copy(infoMessage = null) }
-    }
+    fun clearError() { _uiState.update { it.copy(errorMessage = null) } }
+    fun clearInfoMessage() { _uiState.update { it.copy(infoMessage = null) } }
 
     fun loginWithEmail(email: String, pass: String) {
         if (email.isBlank() || pass.isBlank()) {
@@ -83,13 +64,11 @@ class AuthViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.signInWithEmail(email, pass)
-            result.onSuccess {
+            authRepository.signInWithEmail(email, pass).onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-            }.onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Login failed") }
-                _events.emit(AuthEvent.Error(error.localizedMessage ?: "Login failed"))
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Login failed") }
             }
         }
     }
@@ -105,13 +84,11 @@ class AuthViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.signUpWithEmail(email, pass, name)
-            result.onSuccess {
+            authRepository.signUpWithEmail(email, pass, name).onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-            }.onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Registration failed") }
-                _events.emit(AuthEvent.Error(error.localizedMessage ?: "Registration failed"))
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Registration failed") }
             }
         }
     }
@@ -123,73 +100,53 @@ class AuthViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.sendPasswordResetEmail(email)
-            result.onSuccess {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        infoMessage = "Password reset email sent! Please check your inbox."
-                    )
-                }
-            }.onFailure { error ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = error.localizedMessage ?: "Failed to send reset email"
-                    )
-                }
+            authRepository.sendPasswordResetEmail(email).onSuccess {
+                _uiState.update { it.copy(isLoading = false, infoMessage = "Password reset email sent!") }
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Failed to send reset email") }
             }
         }
     }
 
     fun signInWithGoogle(context: Context) {
-        val activityContext = context.findActivity() ?: context
+        val activity = context.findActivity()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
             try {
-                val credentialManager = CredentialManager.create(activityContext)
-                val serverClientId = activityContext.getString(R.string.default_web_client_id)
-
-                val googleIdOption = GetGoogleIdOption.Builder()
+                val target = activity ?: context
+                val cm = CredentialManager.create(target)
+                val option = GetGoogleIdOption.Builder()
                     .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(serverClientId)
+                    .setServerClientId(target.getString(R.string.default_web_client_id))
                     .setAutoSelectEnabled(false)
                     .build()
-
-                val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(googleIdOption)
-                    .build()
-
-                val response = credentialManager.getCredential(
-                    context = activityContext,
-                    request = request
-                )
-
-                val credential = response.credential
-                if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                    val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-                    val idToken = googleIdTokenCredential.idToken
-
-                    val result = authRepository.signInWithGoogle(idToken)
-                    result.onSuccess {
+                val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                val res = withTimeout(6_000L) { cm.getCredential(target, req) }
+                val cred = res.credential
+                if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                    authRepository.signInWithGoogle(token).onSuccess {
                         _uiState.update { it.copy(isLoading = false) }
                         _events.emit(AuthEvent.Success)
-                    }.onFailure { error ->
-                        _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Google Sign-In failed") }
+                    }.onFailure { e ->
+                        _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Google Sign-In failed") }
                     }
                 } else {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "Unexpected credential type") }
                 }
             } catch (e: GetCredentialCancellationException) {
                 _uiState.update { it.copy(isLoading = false) }
-            } catch (e: NoCredentialException) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "No Google account found on device or SHA-1 mismatch.") }
-            } catch (e: GetCredentialException) {
-                Log.e("AuthViewModel", "Credential Manager error: ${e.type} - ${e.message}", e)
-                _uiState.update { it.copy(isLoading = false, errorMessage = "${e.type}: ${e.localizedMessage ?: "Google Sign-In error"}") }
             } catch (e: Exception) {
-                Log.e("AuthViewModel", "Sign-in exception: ${e.message}", e)
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Sign-in error") }
+                if (activity != null) {
+                    authRepository.signInWithGoogleProvider(activity).onSuccess {
+                        _uiState.update { it.copy(isLoading = false) }
+                        _events.emit(AuthEvent.Success)
+                    }.onFailure { err ->
+                        _uiState.update { it.copy(isLoading = false, errorMessage = err.localizedMessage ?: "Google Sign-In failed") }
+                    }
+                } else {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Google Sign-In error") }
+                }
             }
         }
     }
@@ -197,12 +154,11 @@ class AuthViewModel @Inject constructor(
     fun signInWithFacebook(accessToken: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.signInWithFacebook(accessToken)
-            result.onSuccess {
+            authRepository.signInWithFacebook(accessToken).onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-            }.onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Facebook Sign-In failed") }
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Facebook Sign-In failed") }
             }
         }
     }
@@ -210,21 +166,16 @@ class AuthViewModel @Inject constructor(
     fun continueAsGuest() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.continueAsGuest()
-            result.onSuccess {
+            authRepository.continueAsGuest().onSuccess {
                 _uiState.update { it.copy(isLoading = false) }
                 _events.emit(AuthEvent.Success)
-            }.onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Guest login failed") }
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Guest login failed") }
             }
         }
     }
 
-    fun signOut() {
-        viewModelScope.launch {
-            authRepository.signOut()
-        }
-    }
+    fun signOut() { viewModelScope.launch { authRepository.signOut() } }
 
     private tailrec fun Context.findActivity(): Activity? = when (this) {
         is Activity -> this
