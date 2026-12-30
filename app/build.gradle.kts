@@ -32,6 +32,10 @@ android {
                     .map { it.toBoolean() }
                     .getOrElse(false)
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
