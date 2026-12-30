@@ -120,23 +120,23 @@ class AerodynamicCardShape(
                 if (isRtl) {
                     moveTo(cut, 0f)
                     lineTo(size.width - r, 0f)
-                    quadraticBezierTo(size.width, 0f, size.width, r)
+                    quadraticTo(size.width, 0f, size.width, r)
                     lineTo(size.width, size.height - r)
-                    quadraticBezierTo(size.width, size.height, size.width - r, size.height)
+                    quadraticTo(size.width, size.height, size.width - r, size.height)
                     lineTo(r, size.height)
-                    quadraticBezierTo(0f, size.height, 0f, size.height - r)
+                    quadraticTo(0f, size.height, 0f, size.height - r)
                     lineTo(0f, cut)
                     close()
                 } else {
                     moveTo(0f, r)
-                    quadraticBezierTo(0f, 0f, r, 0f)
+                    quadraticTo(0f, 0f, r, 0f)
                     val cutX = size.width - cut
                     lineTo(cutX, 0f)
                     lineTo(size.width, cut)
                     lineTo(size.width, size.height - r)
-                    quadraticBezierTo(size.width, size.height, size.width - r, size.height)
+                    quadraticTo(size.width, size.height, size.width - r, size.height)
                     lineTo(r, size.height)
-                    quadraticBezierTo(0f, size.height, 0f, size.height - r)
+                    quadraticTo(0f, size.height, 0f, size.height - r)
                     close()
                 }
             }
@@ -173,7 +173,7 @@ fun SpeedStreakOverlay(
 
     if (isReducedMotion) return
 
-    Canvas(modifier = modifier.semantics { invisibleToUser() }) {
+    Canvas(modifier = modifier.semantics { hideFromAccessibility() }) {
         val strokeW = 1.75.dp.toPx()
         val spacing = 10.dp.toPx()
         val startX = size.width - 24.dp.toPx()

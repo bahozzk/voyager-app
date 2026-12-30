@@ -223,7 +223,6 @@ fun JourneyMapContent(
                         setTileSource(TileSourceFactory.MAPNIK)
                         setMultiTouchControls(true)
                         isTilesScaledToDpi = true
-                        setBuiltInZoomControls(false)
                         zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                         applyMapTheme(this)
 

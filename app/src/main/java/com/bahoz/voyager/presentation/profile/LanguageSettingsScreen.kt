@@ -26,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.bahoz.voyager.R
 import com.bahoz.voyager.core.theme.VoyagerTokens
 import com.bahoz.voyager.presentation.components.VoyagerGlassCard

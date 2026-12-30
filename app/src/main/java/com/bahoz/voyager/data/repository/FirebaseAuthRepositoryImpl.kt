@@ -28,7 +28,7 @@ private const val KEY_GUEST_ID = "local_guest_id"
 @Singleton
 class FirebaseAuthRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) : AuthRepository {
 
     private val prefs: SharedPreferences by lazy {
