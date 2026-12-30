@@ -494,14 +494,37 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.height(18.dp))
 
                     // Social Sign-In Row (Google & Facebook)
-                    SocialAuthButton(
-                        text = stringResource(R.string.auth_google),
-                        icon = { GoogleIcon(modifier = Modifier.size(20.dp)) },
-                        onClick = { viewModel.signInWithGoogle(context) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Google Sign-In Button
+                        SocialAuthButton(
+                            text = "Google",
+                            icon = { GoogleIcon(modifier = Modifier.size(20.dp)) },
+                            onClick = { viewModel.signInWithGoogle(context) },
+                            modifier = Modifier.weight(1f)
+                        )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                        // Facebook Sign-In Button
+                        if (false) SocialAuthButton(
+                            text = "Facebook",
+                            icon = { FacebookIcon(modifier = Modifier.size(20.dp)) },
+                            onClick = {
+                                if (context is Activity) {
+                                    LoginManager.getInstance().logInWithReadPermissions(
+                                        context,
+                                        listOf("public_profile", "email")
+                                    )
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Guest Option
             TextButton(
@@ -588,7 +611,6 @@ fun GoogleIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-@Suppress("UNUSED")
 fun FacebookIcon(modifier: Modifier = Modifier) {
     Icon(
         painter = androidx.compose.ui.res.painterResource(id = com.bahoz.voyager.R.drawable.ic_facebook_logo),

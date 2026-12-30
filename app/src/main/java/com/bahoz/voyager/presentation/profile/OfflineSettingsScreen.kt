@@ -118,9 +118,7 @@ fun OfflineSettingsScreen(
                         }
                     }
                     Text(
-                        text = if (cacheCleared) "0 MB" else "38.4 MB",
-                        maxLines = 1,
-                        softWrap = false,
+                        text = if (cacheCleared) "0 MB" else "38.4 MB", maxLines = 1, softWrap = false,
                         maxLines = 1,
                         softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
@@ -173,9 +171,7 @@ fun OfflineSettingsScreen(
                         }
                     }
                     Text(
-                        text = "12.1 MB",
-                        maxLines = 1,
-                        softWrap = false,
+                        text = "12.1 MB", maxLines = 1, softWrap = false,
                         maxLines = 1,
                         softWrap = false,
                         style = VoyagerTokens.Type.bodyBold,
