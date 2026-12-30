@@ -192,7 +192,7 @@ fun ThemeSettingsScreen(
                         }
 
                         // Scenic gap spacer allowing zoomed mountains, sunset bloom, viaduct & train to cross prominently in clear sky
-                        Spacer(modifier = Modifier.weight(1f))
+                        Spacer(modifier = Modifier.weight(0.55f))
 
                         // Primary Search Form Card (Faithful, generously proportioned replica of HomeScreen)
                         Box(
@@ -205,9 +205,9 @@ fun ThemeSettingsScreen(
                                     )
                                 )
                                 .border(1.dp, palette.border.subtle, RoundedCornerShape(18.dp))
-                                .padding(horizontal = 14.dp, vertical = 11.dp)
+                                .padding(horizontal = 14.dp, vertical = 18.dp)
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 // Mode Toggle: [ Train | Bus ]
                                 Row(
                                     modifier = Modifier
@@ -282,7 +282,7 @@ fun ThemeSettingsScreen(
                                         .clip(RoundedCornerShape(13.dp))
                                         .background(palette.surface.sunken.copy(alpha = 0.75f))
                                         .border(0.8.dp, palette.border.subtle, RoundedCornerShape(13.dp))
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .padding(horizontal = 12.dp, vertical = 12.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -470,7 +470,7 @@ fun ThemeSettingsScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.weight(0.28f))
+                        Spacer(modifier = Modifier.weight(0.18f))
 
                         // Variation C Navigation Dock (Bold, prominent & clearly readable)
                         Row(
