@@ -1,5 +1,6 @@
 package com.bahoz.voyager.presentation.planner
 
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
