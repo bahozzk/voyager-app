@@ -110,6 +110,10 @@ object TransportModeFormatter {
      * - routeShortName = null, tripShortName = "01371", mode = "REGIONAL_RAIL" -> "Regional Train 01371"
      * - routeShortName = null, tripShortName = null, mode = "REGIONAL_RAIL" -> "Regional Train"
      */
+    private val PAREN_LINE_REGEX = Regex("""^([A-Za-zÀ-ÖØ-öø-ÿ]+\s*\d+)\s*\(([^)]+)\)$""")
+    private val DIGITS_ONLY_REGEX = Regex("""^\d+$""")
+    private val MULTI_ZERO_DIGITS_REGEX = Regex("""^0{2,}\d+$""")
+    private val UK_ATOC_SERVICE_ID_REGEX = Regex("""^[A-Z]{2}\d{6}$""")
     private val RER_LETTER_REGEX = Regex("""^(?:RER\s*)?([A-E])(?:\s+\d[\d\-]*|\s|$)""", RegexOption.IGNORE_CASE)
     private val RER_EXPLICIT_REGEX = Regex("""^RER\s*([A-E])(?:\s|\d|$)""", RegexOption.IGNORE_CASE)
     private val RER_MISSION_CODE_REGEX = Regex("""^[A-Za-z]{4}\d{0,2}$""")
@@ -152,12 +156,40 @@ object TransportModeFormatter {
             }
         }
 
+        val normalizedTripName = cleanTripName?.takeUnless {
+            cleanLineName != null && UK_ATOC_SERVICE_ID_REGEX.matches(it.uppercase(Locale.ROOT))
+        }
+
         if (cleanLineName != null) {
-            return if (cleanTripName != null) {
-                if (cleanLineName.contains(cleanTripName, ignoreCase = true)) {
+            if (UK_ATOC_SERVICE_ID_REGEX.matches(cleanLineName.uppercase(Locale.ROOT))) {
+                val cleanAgency = agencyName?.trim()?.takeIf { it.isNotBlank() }
+                if (cleanAgency != null) return cleanAgency
+            }
+
+            PAREN_LINE_REGEX.matchEntire(cleanLineName)?.let { match ->
+                val base = match.groupValues[1].trim()
+                val inner = match.groupValues[2].trim()
+                if (DIGITS_ONLY_REGEX.matches(inner)) {
+                    val innerTrimmed = inner.trimStart('0').ifEmpty { "0" }
+                    val tripTrimmed = normalizedTripName?.trimStart('0')?.ifEmpty { "0" }
+                    if (normalizedTripName == null || (DIGITS_ONLY_REGEX.matches(normalizedTripName) && innerTrimmed == tripTrimmed)) {
+                        return "$base $innerTrimmed"
+                    }
+                }
+            }
+
+            return if (normalizedTripName != null) {
+                val isSameNumeric = DIGITS_ONLY_REGEX.matches(normalizedTripName) &&
+                    Regex("""\b0*${Regex.escape(normalizedTripName.trimStart('0').ifEmpty { "0" })}\b""").containsMatchIn(cleanLineName)
+                if (cleanLineName.contains(normalizedTripName, ignoreCase = true) || isSameNumeric) {
                     cleanLineName
                 } else {
-                    "$cleanLineName $cleanTripName"
+                    val displayTrip = if (MULTI_ZERO_DIGITS_REGEX.matches(normalizedTripName)) {
+                        normalizedTripName.trimStart('0').ifEmpty { "0" }
+                    } else {
+                        normalizedTripName
+                    }
+                    "$cleanLineName $displayTrip"
                 }
             } else {
                 cleanLineName

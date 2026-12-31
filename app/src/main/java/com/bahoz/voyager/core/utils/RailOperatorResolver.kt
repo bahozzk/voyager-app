@@ -36,6 +36,11 @@ object RailOperatorResolver {
     private val SJ = RailOperatorBrand("sj", "SJ", "logo_sj.svg", Color(0xFF007A33), Color.White)
     private val VY = RailOperatorBrand("vy", "Vy", "logo_vy.svg", Color(0xFF008450), Color.White)
     private val TCDD = RailOperatorBrand("tcdd", "TCDD", "logo_tcdd.svg", Color(0xFF005596), Color.White)
+    private val SNALLTAGET = RailOperatorBrand("snalltaget", "SNT", "logo_snalltaget.svg", Color(0xFFDA291C), Color.White)
+    private val NATIONAL_EXPRESS = RailOperatorBrand("national_express", "NX", "logo_national_express.svg", Color(0xFF00205B), Color.White)
+    private val ARRIVA = RailOperatorBrand("arriva", "Arriva", "logo_arriva.svg", Color(0xFF00A3E0), Color.White)
+    private val TPE = RailOperatorBrand("tpe", "TPE", "logo_tpe.svg", Color(0xFF00AEEF), Color.White)
+    private val BTE = RailOperatorBrand("bte", "BTE", "logo_bte.svg", Color(0xFF003B70), Color.White)
     private val BDZ = RailOperatorBrand("bdz", "BDŽ", "logo_bdz.svg", Color(0xFF0057B7), Color.White)
     private val LEO = RailOperatorBrand("leo", "LEO", "logo_leo_express.svg", Color(0xFF1A1A1A), Color(0xFFFFB800))
     private val ZSSK = RailOperatorBrand("zssk", "ZSSK", "logo_zssk.svg", Color(0xFFE30613), Color.White)
@@ -115,7 +120,12 @@ object RailOperatorResolver {
                 "ratp" in a && RER_LINE_REGEX.containsMatchIn(l) -> return resolveRer(l)
                 "s-bahn" in a || "sbahn" in a -> return SBAHN
                 "cercanias" in a || "cercanías" in a || "rodalies" in a -> return CERCANIAS
-                "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
+                "national express" in a -> return NATIONAL_EXPRESS
+                a == "arriva" || "arriva " in a || "arriva-" in a -> return ARRIVA
+                "transpennine" in a || a == "tpe" -> return TPE
+                "bahntouristik" in a || a == "bte" || a.startsWith("bte ") -> return BTE
+                "snälltåget" in a || "snalltaget" in a || "snälltåg" in a -> return SNALLTAGET
+                "sncf" in a || "inoui" in a || "voyageurs" in a || "intercit" in a -> return SNCF
                 "db " in a || "deutsche bahn" in a || a == "db" || "db regio" in a -> return DB
                 "renfe" in a -> return RENFE
                 "trenitalia" in a -> return TRENITALIA
@@ -146,11 +156,12 @@ object RailOperatorResolver {
         // 3) Kalan genel tren önekleri
         if (l.isNotEmpty()) {
             when {
-                l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCIT") -> return SNCF
+                l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCIT") || l.startsWith("ICN ") || l == "ICN" -> return SNCF
                 l.startsWith("AVE") || l.startsWith("AVLO") || l.startsWith("ALVIA") || l.startsWith("EUROMED") || l.startsWith("AVANT") -> return RENFE
                 l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
                 l.startsWith("ICE") || l.startsWith("RE ") || l.startsWith("RB ") -> return DB
                 l.startsWith("YHT") || l.startsWith("TCDD") -> return TCDD
+                l == "TPE" || l.startsWith("TPE ") -> return TPE
                 l.startsWith("BDZ") || l.startsWith("BDŽ") || l.startsWith("МБВ") || l.startsWith("MBV") -> return BDZ
                 l.startsWith("LEO ") || l == "LEO" -> return LEO
                 l.startsWith("LNER") -> return LNER
