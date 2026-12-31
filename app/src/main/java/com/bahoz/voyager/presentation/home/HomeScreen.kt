@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
@@ -335,18 +336,29 @@ fun HomeScreenContent(
                     }
                 }
 
-                if (activeAlerts.isNotEmpty()) {
-                    RouteAlertsBellRow(alerts = activeAlerts, onClick = { showAlertsSheet = true })
-                } else {
-                    Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.sm))
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = VoyagerTokens.Spacing.sm)
+                    ) {
+                        TicketVoucherPodRow(
+                            departureDateTime = searchState.departureDateTime,
+                            onOpenDatePicker = { showDatePicker = true },
+                            onOpenTimePicker = { showTimePicker = true }
+                        )
+                    }
+                    if (activeAlerts.isNotEmpty()) {
+                        RouteAlertsCornerBadge(
+                            alerts = activeAlerts,
+                            onClick = { showAlertsSheet = true },
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 10.dp, y = 0.dp)
+                                .zIndex(2f)
+                        )
+                    }
                 }
-
-                // 3. Compact Date & Time Pod Row (Single 48dp split row)
-                TicketVoucherPodRow(
-                    departureDateTime = searchState.departureDateTime,
-                    onOpenDatePicker = { showDatePicker = true },
-                    onOpenTimePicker = { showTimePicker = true }
-                )
 
                 Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.md))
 

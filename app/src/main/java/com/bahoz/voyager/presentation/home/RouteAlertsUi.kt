@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -39,7 +40,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun RouteAlertsBellRow(alerts: List<RouteAlert>, onClick: () -> Unit) {
+fun RouteAlertsCornerBadge(
+    alerts: List<RouteAlert>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val palette = VoyagerTokens.Palette
     val hasAvailable = alerts.any { it.isAvailable }
     val shakeAngle = remember { Animatable(0f) }
@@ -54,35 +59,31 @@ fun RouteAlertsBellRow(alerts: List<RouteAlert>, onClick: () -> Unit) {
         }
     }
 
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically
+    Box(
+        modifier = modifier
+            .size(28.dp)
+            .shadow(4.dp, CircleShape)
+            .clip(CircleShape)
+            .background(palette.bg.base)
+            .background(if (hasAvailable) palette.brand.c500.copy(alpha = 0.22f) else palette.surface.sunken)
+            .border(1.dp, if (hasAvailable) palette.brand.c500.copy(alpha = 0.75f) else palette.border.subtle, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(if (hasAvailable) palette.brand.c500.copy(alpha = 0.16f) else palette.surface.sunken)
-                .border(1.dp, if (hasAvailable) palette.brand.c500.copy(alpha = 0.65f) else palette.border.subtle, CircleShape)
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (hasAvailable) Icons.Outlined.NotificationsActive else Icons.Outlined.Notifications,
-                contentDescription = stringResource(R.string.alerts_bell_cd),
-                tint = if (hasAvailable) palette.brand.c500 else palette.text.secondary,
-                modifier = Modifier.size(18.dp).graphicsLayer {
-                    rotationZ = shakeAngle.value
-                    transformOrigin = TransformOrigin(0.5f, 0.15f)
-                }
-            )
-            if (hasAvailable) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(7.dp)
-                        .clip(CircleShape).background(palette.brand.c500)
-                )
+        Icon(
+            imageVector = if (hasAvailable) Icons.Outlined.NotificationsActive else Icons.Outlined.Notifications,
+            contentDescription = stringResource(R.string.alerts_bell_cd),
+            tint = if (hasAvailable) palette.brand.c500 else palette.text.secondary,
+            modifier = Modifier.size(15.dp).graphicsLayer {
+                rotationZ = shakeAngle.value
+                transformOrigin = TransformOrigin(0.5f, 0.15f)
             }
+        )
+        if (hasAvailable) {
+            Box(
+                modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(5.dp)
+                    .clip(CircleShape).background(palette.brand.c500)
+            )
         }
     }
 }
