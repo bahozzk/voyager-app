@@ -13,14 +13,28 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.bahoz.voyager.core.theme.VoyagerTheme
 import com.bahoz.voyager.domain.models.AppTheme
 import com.bahoz.voyager.domain.models.UserSettings
 import com.bahoz.voyager.domain.repository.SettingsRepository
+import com.bahoz.voyager.core.update.AppUpdateManager
+import com.bahoz.voyager.core.update.UpdateOneShotEvent
 import com.bahoz.voyager.presentation.MainScreen
+import com.bahoz.voyager.presentation.components.InAppUpdateBanner
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import javax.inject.Inject
@@ -39,6 +53,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var updateManager: AppUpdateManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +92,37 @@ class MainActivity : ComponentActivity() {
                     darkTheme = darkTheme,
                     pureBlack = userSettings.pureBlackOled
                 ) {
-                    MainScreen()
+                    val updateState by updateManager.uiState.collectAsState()
+                    DisposableEffect(this@MainActivity) {
+                        val obs = LifecycleEventObserver { _, ev ->
+                            if (ev == Lifecycle.Event.ON_START) updateManager.onAppOpened()
+                            else if (ev == Lifecycle.Event.ON_RESUME) updateManager.onAppResumed()
+                        }
+                        this@MainActivity.lifecycle.addObserver(obs)
+                        onDispose { this@MainActivity.lifecycle.removeObserver(obs) }
+                    }
+                    LaunchedEffect(Unit) {
+                        updateManager.events.collect { ev ->
+                            when (ev) {
+                                UpdateOneShotEvent.OpenUnknownSourcesSettings ->
+                                    runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                                is UpdateOneShotEvent.LaunchInstallerConfirm ->
+                                    runCatching { startActivity(ev.intent) }.onFailure {
+                                        runCatching { ev.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(ev.intent) }
+                                    }
+                            }
+                        }
+                    }
+                    Box(Modifier.fillMaxSize()) {
+                        MainScreen()
+                        InAppUpdateBanner(
+                            state = updateState,
+                            onStartUpdate = updateManager::startUpdateFlow,
+                            onOpenPermissionSettings = updateManager::openPermissionSettings,
+                            onDismiss = updateManager::dismiss,
+                            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }

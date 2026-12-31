@@ -17,8 +17,10 @@ android {
         applicationId = "com.bahoz.voyager"
         minSdk = 34
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        val ciBuildNumber = project.providers.environmentVariable("GITHUB_RUN_NUMBER")
+            .orNull?.toIntOrNull()?.takeIf { it > 0 }
+        versionCode = ciBuildNumber ?: 1
+        versionName = if (ciBuildNumber != null) "1.0-b$ciBuildNumber" else "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
