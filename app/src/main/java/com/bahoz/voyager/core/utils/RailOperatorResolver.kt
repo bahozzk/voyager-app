@@ -43,56 +43,65 @@ object RailOperatorResolver {
         val a = agencyName?.trim()?.lowercase(Locale.ROOT).orEmpty()
         val l = lineName?.trim()?.uppercase(Locale.ROOT).orEmpty()
 
+        // 1) Alt markalar ve özel hat adları (üst operatör SNCF / SBB / DB / Renfe / Trenitalia'dan önce!)
+        if (l.isNotEmpty()) {
+            when {
+                "LYRIA" in l -> return LYRIA
+                "OUIGO" in l -> return OUIGO
+                "EUROSTAR" in l || "THALYS" in l -> return EUROSTAR
+                l.startsWith("FLIXBUS") || l.startsWith("FLIXTRAIN") || l.startsWith("FLX") -> return FLIX
+                "IRYO" in l -> return IRYO
+                "ITALO" in l -> return ITALO
+                "TRENORD" in l -> return TRENORD
+                l.startsWith("WB ") || "WESTBAHN" in l -> return WESTBAHN
+                "REGIOJET" in l -> return REGIOJET
+                "BLABLACAR" in l || "BLABLABUS" in l -> return BLABLACAR
+                "ITABUS" in l -> return ITABUS
+                l.startsWith("RJX") || l.startsWith("RAILJET") || l.startsWith("NJ ") || l.startsWith("NIGHTJET") -> return OBB
+            }
+        }
+
+        // 2) agencyName eşleşmeleri
         if (a.isNotEmpty()) {
             when {
                 "lyria" in a -> return LYRIA
                 "ouigo" in a -> return OUIGO
-                "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
-                "flix" in a -> return FLIX
-                "db " in a || "deutsche bahn" in a || a == "db" || "db regio" in a -> return DB
-                "iryo" in a -> return IRYO
-                "renfe" in a -> return RENFE
-                "trenord" in a -> return TRENORD
-                "trenitalia" in a -> return TRENITALIA
-                "italo" in a || "ntv" in a -> return ITALO
-                "sbb" in a || "cff" in a || "ffs" in a || "bls" in a || "sob" in a || "rhb" in a -> return SBB
-                "westbahn" in a -> return WESTBAHN
-                "öbb" in a || "obb" in a || "oebb" in a -> return OBB
                 "eurostar" in a || "thalys" in a -> return EUROSTAR
+                "flix" in a -> return FLIX
+                "iryo" in a -> return IRYO
+                "trenord" in a -> return TRENORD
+                "italo" in a || "ntv" in a -> return ITALO
+                "westbahn" in a -> return WESTBAHN
+                "regiojet" in a -> return REGIOJET
+                "blablacar" in a || "blablabus" in a -> return BLABLACAR
+                "itabus" in a -> return ITABUS
+                "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
+                "db " in a || "deutsche bahn" in a || a == "db" || "db regio" in a -> return DB
+                "renfe" in a -> return RENFE
+                "trenitalia" in a -> return TRENITALIA
+                "sbb" in a || "cff" in a || "ffs" in a || "bls" in a || "sob" in a || "rhb" in a -> return SBB
+                "öbb" in a || "obb" in a || "oebb" in a -> return OBB
                 "ns " in a || "nederlandse spoorwegen" in a || a == "ns" -> return NS
                 "sncb" in a || "nmbs" in a -> return SNCB
                 "čd" in a || "ceske drahy" in a || "české dráhy" in a -> return CD
-                "regiojet" in a -> return REGIOJET
                 "pkp" in a -> return PKP
                 "máv" in a || "mav" in a -> return MAV
                 "hž" in a || "hzpp" in a -> return HZ
                 a == "sj" || "sj ab" in a -> return SJ
                 a == "vy" || "vy gruppen" in a || "entur" in a -> return VY
                 "tcdd" in a -> return TCDD
-                "blablacar" in a || "blablabus" in a -> return BLABLACAR
-                "itabus" in a -> return ITABUS
             }
         }
 
+        // 3) Kalan genel tren önekleri
         if (l.isNotEmpty()) {
             when {
-                l.startsWith("LYRIA") -> return LYRIA
-                l.startsWith("OUIGO") -> return OUIGO
                 l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCIT") -> return SNCF
-                l.startsWith("FLIXBUS") || l.startsWith("FLIXTRAIN") || l.startsWith("FLX") -> return FLIX
-                l.startsWith("EUROSTAR") || l.startsWith("THALYS") -> return EUROSTAR
-                l.startsWith("IRYO") -> return IRYO
                 l.startsWith("AVE") || l.startsWith("AVLO") || l.startsWith("ALVIA") || l.startsWith("EUROMED") || l.startsWith("AVANT") -> return RENFE
                 l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
-                l.startsWith("ITALO") -> return ITALO
                 l.startsWith("ICE") || l.startsWith("RE ") || l.startsWith("RB ") -> return DB
-                l.startsWith("WB ") || l.startsWith("WESTBAHN") -> return WESTBAHN
-                l.startsWith("RJX") || l.startsWith("RAILJET") || l.startsWith("NJ ") || l.startsWith("NIGHTJET") -> return OBB
                 l.startsWith("YHT") || l.startsWith("TCDD") -> return TCDD
                 l.startsWith("SBB") -> return SBB
-                l.startsWith("REGIOJET") -> return REGIOJET
-                l.startsWith("BLABLACAR") -> return BLABLACAR
-                l.startsWith("ITABUS") -> return ITABUS
             }
         }
         return null
