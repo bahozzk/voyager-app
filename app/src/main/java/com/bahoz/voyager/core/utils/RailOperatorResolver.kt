@@ -24,6 +24,7 @@ object RailOperatorResolver {
     private val BRB = RailOperatorBrand("brb", "BRB", "logo_brb.svg", Color(0xFF005CA9), Color.White)
     private val METRONOM = RailOperatorBrand("metronom", "ME", "logo_metronom.svg", Color(0xFF004F9F), Color.White)
     private val ARVERIO = RailOperatorBrand("arverio", "ARV", "logo_arverio.svg", Color(0xFF005092), Color.White)
+    private val AVG = RailOperatorBrand("avg", "AVG", "logo_avg.svg", Color(0xFFD5001C), Color.White)
     private val NATIONAL_EXPRESS = RailOperatorBrand("national_express", "NX", "logo_national_express.svg", Color(0xFF00205B), Color.White)
     private val ARRIVA = RailOperatorBrand("arriva", "Arriva", "logo_arriva.svg", Color(0xFF00A3E0), Color.White)
     private val SBAHN = RailOperatorBrand("sbahn", "S", "logo_sbahn.svg", Color(0xFF008D4F), Color.White)
@@ -63,6 +64,13 @@ object RailOperatorResolver {
     private val PKP = RailOperatorBrand("pkp", "PKP", "logo_pkp.svg", Color(0xFF0054A6), Color.White)
     private val POLREGIO = RailOperatorBrand("polregio", "PR", "logo_polregio.svg", Color(0xFF004F9F), Color.White)
     private val KOLEJE_SLASKIE = RailOperatorBrand("koleje_slaskie", "KŚ", "logo_koleje_slaskie.svg", Color(0xFF005CA9), Color.White)
+    private val KOLEJE_DOLNOSLASKIE = RailOperatorBrand("kd", "KD", "logo_kd.svg", Color(0xFFF3C300), Color(0xFF1A1A1A))
+    private val TRILEX = RailOperatorBrand("trilex", "TLX", "logo_trilex.svg", Color(0xFF009640), Color.White)
+    private val ELIZABETH_LINE = RailOperatorBrand("elizabeth_line", "EL", "logo_elizabeth_line.svg", Color(0xFF6950A1), Color.White)
+    private val LKA = RailOperatorBrand("lka", "ŁKA", "logo_lka.svg", Color(0xFFFFD100), Color(0xFF1A1A1A))
+    private val KM = RailOperatorBrand("km", "KM", "logo_km.svg", Color(0xFF009B3A), Color.White)
+    private val SKM_WARSZAWA = RailOperatorBrand("skm_warszawa", "SKM", "logo_skm_warszawa.svg", Color(0xFFD9261C), Color.White)
+    private val WTP = RailOperatorBrand("wtp", "WTP", "logo_wtp.svg", Color(0xFFD9261C), Color.White)
     private val MAV = RailOperatorBrand("mav", "MÁV", "logo_mav.svg", Color(0xFF0055A4), Color.White)
     private val GYSEV = RailOperatorBrand("gysev", "GYSEV", "logo_gysev.svg", Color(0xFF007A33), Color(0xFFFFD100))
     private val CFR = RailOperatorBrand("cfr", "CFR", "logo_cfr.svg", Color(0xFF0052A5), Color.White)
@@ -76,6 +84,7 @@ object RailOperatorResolver {
     private val BDZ = RailOperatorBrand("bdz", "BDŽ", "logo_bdz.svg", Color(0xFF0057B7), Color.White)
     private val TCDD = RailOperatorBrand("tcdd", "TCDD", "logo_tcdd.svg", Color(0xFF005596), Color.White)
     private val SJ = RailOperatorBrand("sj", "SJ", "logo_sj.svg", Color(0xFF007A33), Color.White)
+    private val MALARTAG = RailOperatorBrand("malartag", "MÄL", "logo_malartag.svg", Color(0xFF003B71), Color.White)
     private val SNALLTAGET = RailOperatorBrand("snalltaget", "SNT", "logo_snalltaget.svg", Color(0xFFDA291C), Color.White)
     private val ORESUNDSTAG = RailOperatorBrand("oresundstag", "ØT", "logo_oresundstag.svg", Color(0xFF4F545B), Color.White)
     private val SKANETRAFIKEN = RailOperatorBrand("skanetrafiken", "SKT", "logo_skanetrafiken.svg", Color(0xFF009639), Color.White)
@@ -116,6 +125,7 @@ object RailOperatorResolver {
     private val TFW_REGEX = Regex("""(?<![\p{L}\p{N}])tfw(?![\p{L}\p{N}])""")
     private val LNER_REGEX = Regex("""(?<![\p{L}\p{N}])lner(?![\p{L}\p{N}])""")
     private val OBB_REGEX = Regex("""(?<![\p{L}\p{N}])(obb|oebb)(?![\p{L}\p{N}])""")
+    private val AVG_REGEX = Regex("""(?<![\p{L}\p{N}])avg(?![\p{L}\p{N}])""")
     private val ARRIVA_REGEX = Regex("""(?<![\p{L}\p{N}])arriva(?![\p{L}\p{N}])""")
 
     private fun resolveRer(l: String): RailOperatorBrand = when (RER_LINE_REGEX.find(l)?.groupValues?.get(1)) {
@@ -161,6 +171,7 @@ object RailOperatorResolver {
             SBAHN_REGEX.containsMatchIn(a) -> return SBAHN
             "cercanias" in a || "cercanías" in a || "rodalies" in a -> return CERCANIAS
             "london overground" in a -> return LONDON_OVERGROUND
+            "elizabeth line" in a -> return ELIZABETH_LINE
             "thameslink" in a -> return THAMESLINK
             "heathrow express" in a -> return HEATHROW_EXPRESS
             "flytoget" in a -> return FLYTOGET
@@ -178,6 +189,7 @@ object RailOperatorResolver {
             "bayerische regiobahn" in a || BRB_REGEX.containsMatchIn(a) -> return BRB
             "metronom" in a -> return METRONOM
             "arverio" in a -> return ARVERIO
+            "albtal-verkehrs-gesellschaft" in a || AVG_REGEX.containsMatchIn(a) -> return AVG
             "odeg" in a || "ostdeutsche eisenbahn" in a -> return ODEG
             "bahntouristik" in a || BTE_REGEX.containsMatchIn(a) -> return BTE
             "interregional" in a -> return IRC
@@ -188,9 +200,16 @@ object RailOperatorResolver {
             "leo express" in a -> return LEO
             "polregio" in a -> return POLREGIO
             "koleje śląskie" in a || "koleje slaskie" in a -> return KOLEJE_SLASKIE
+            "koleje dolnośląskie" in a || "koleje dolnoslaskie" in a -> return KOLEJE_DOLNOSLASKIE
+            "trilex" in a || "länderbahn" in a || "laenderbahn" in a -> return TRILEX
+            "łódzka kolej aglomeracyjna" in a || "lodzka kolej aglomeracyjna" in a -> return LKA
+            "koleje mazowieckie" in a -> return KM
+            "skm warszawa" in a -> return SKM_WARSZAWA
+            "warszawski transport publiczny" in a -> return WTP
             "euskotren" in a -> return EUSKOTREN
             "gysev" in a || "raaberbahn" in a -> return GYSEV
             "snälltåget" in a || "snalltaget" in a || "snälltåg" in a -> return SNALLTAGET
+            "mälartåg" in a || "malartag" in a -> return MALARTAG
             "öresundståg" in a || "oresundstag" in a -> return ORESUNDSTAG
             "skånetrafiken" in a || "skanetrafiken" in a -> return SKANETRAFIKEN
             "västtrafik" in a || "vasttrafik" in a -> return VASTTRAFIK

@@ -155,7 +155,22 @@ class JourneyRepositoryImpl @Inject constructor(
                 Log.d("VoyagerGeocode", "Searching local Trainline stations for query='$trimmedQuery'")
                 val stations = trainlineStationRepo.search(query = trimmedQuery, limit = 20)
                 Log.d("VoyagerGeocode", "Trainline returned ${stations.size} stations for '$trimmedQuery'")
-                emit(Result.success(stations))
+                val shouldQueryMotisFallback = trimmedQuery.length >= 3 &&
+                    (stations.isEmpty() || (stations.size <= 2 && stations.none { it.isCityGroupHeader }))
+                val finalStations = if (shouldQueryMotisFallback) {
+                    val motisExtras = fetchStrictMotisRailFallback(
+                        query = trimmedQuery,
+                        existingStations = stations,
+                        limit = 20 - stations.size
+                    )
+                    if (motisExtras.isNotEmpty()) {
+                        Log.d("VoyagerGeocode", "MOTIS fallback appended ${motisExtras.size} rail stops for '$trimmedQuery'")
+                    }
+                    stations + motisExtras
+                } else {
+                    stations
+                }
+                emit(Result.success(finalStations))
             }
         } catch (e: CancellationException) {
             throw e
@@ -163,6 +178,147 @@ class JourneyRepositoryImpl @Inject constructor(
             Log.e("VoyagerGeocode", "Failed to fetch stations for query='$trimmedQuery', mode=$transitMode: ${e.message}", e)
             emit(Result.failure(e))
         }
+    }
+
+    private val motisEuropeanCountries = setOf(
+        "AT", "BE", "BA", "BG", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "GB", "GR", "HU", "IE",
+        "IT", "LV", "LT", "LU", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "RS", "SK", "SI", "ES",
+        "SE", "CH", "TR", "AD", "AL", "LI", "MC", "SM", "VA", "XK"
+    )
+    private val motisBlockedIdTokens = setOf(
+        "flixbus", "showmebus", "blablacar", "itabus", "iett", "eshot",
+        "mardin", "kocaeli", "tr-ankara_", "parnumaa"
+    )
+    private val motisBlockedNameTokens = setOf(
+        "bus station", "bus stop", "otogar", "coach station", "hotell", "hotel"
+    )
+    private val motisRailModes = setOf(
+        "RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE",
+        "INTERREGIONAL_RAIL", "REGIONAL_RAIL", "SUBURBAN", "NIGHT_RAIL"
+    )
+    private val motisEmptyModeRailFeeds = setOf(
+        "-tcdd_", "-digitraffic_", "-elron_", "-ltg-link_", "lv-pieturas_pv-",
+        "-railway_", "-railway-", "-zfbih_", "-zpcg_", "-bdz_", "-mav_",
+        "-sncf_", "-horaires-sncf_", "-delfi_", "-national-rail_", "-sncb_",
+        "-hellenic-train_", "-polish-trains_", "-transport-for-ireland_",
+        "-zr-north-macedonia_", "-entur_", "-trafiklab_", "comboios", "-iryo_",
+        "-trenitalia_", "-db_", "-obb_", "-oebb_", "-sbb_", "-renfe_", "-cp_",
+        "-vr_", "-sj_", "-vy_", "-dsb_", "-zssk_", "-cd_", "-cfr_", "-cfl_",
+        "-pkp_", "-hz_", "-sz_"
+    )
+
+    private suspend fun fetchStrictMotisRailFallback(
+        query: String,
+        existingStations: List<Station>,
+        limit: Int
+    ): List<Station> {
+        if (limit <= 0) return emptyList()
+        val rawMatches = try {
+            api.geocode(query = query, type = "STOP")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("VoyagerGeocode", "MOTIS fallback geocode failed for '$query': ${e.message}")
+            return emptyList()
+        }
+        if (rawMatches.isEmpty()) return emptyList()
+
+        val acceptedKeys = existingStations.mapTo(HashSet()) { st ->
+            "${st.countryCode.orEmpty().uppercase(java.util.Locale.ROOT)}|${normalizeStationKey(st.name)}"
+        }
+        val out = ArrayList<Station>(minOf(limit, rawMatches.size))
+
+        for (match in rawMatches) {
+            if (out.size >= limit) break
+            if (!isStrictMotisRailStop(match)) continue
+
+            val domain = match.toDomain()
+            val cc = domain.countryCode.orEmpty().uppercase(java.util.Locale.ROOT)
+            val normKey = normalizeStationKey(domain.name)
+            if (normKey.isEmpty()) continue
+            val dedupKey = "$cc|$normKey"
+
+            if (dedupKey in acceptedKeys) continue
+            val isNearExisting = existingStations.any { st ->
+                val sameCountry = cc.isBlank() || st.countryCode.isNullOrBlank() || st.countryCode.equals(cc, ignoreCase = true)
+                val stNorm = normalizeStationKey(st.name)
+                sameCountry && stNorm.length >= 3 && normKey.length >= 3 &&
+                    isWithinKm(st.latitude, st.longitude, domain.latitude, domain.longitude, 0.5) &&
+                    (normKey == stNorm || normKey.contains(stNorm) || stNorm.contains(normKey))
+            }
+            if (isNearExisting) continue
+            val isNearAccepted = out.any { st ->
+                st.countryCode.equals(cc, ignoreCase = true) &&
+                    normalizeStationKey(st.name) == normKey &&
+                    isWithinKm(st.latitude, st.longitude, domain.latitude, domain.longitude, 1.5)
+            }
+            if (isNearAccepted) continue
+
+            acceptedKeys.add(dedupKey)
+            out.add(domain)
+        }
+        return out
+    }
+
+    private fun isStrictMotisRailStop(match: com.bahoz.voyager.data.remote.dto.MatchDto): Boolean {
+        if (match.type != null && !match.type.equals("STOP", ignoreCase = true)) return false
+        if (match.lat !in 34.0..72.0 || match.lon !in -12.0..45.5) return false
+
+        val cc = match.country?.uppercase(java.util.Locale.ROOT)
+        if (!cc.isNullOrBlank() && cc !in motisEuropeanCountries) return false
+
+        val lowerId = match.id.lowercase(java.util.Locale.ROOT)
+        if (motisBlockedIdTokens.any { it in lowerId }) return false
+
+        val lowerName = match.name.lowercase(java.util.Locale.ROOT)
+        if (motisBlockedNameTokens.any { it in lowerName }) return false
+
+        val upperModes = match.modes.orEmpty().map { it.uppercase(java.util.Locale.ROOT) }
+        return if (upperModes.isNotEmpty()) {
+            upperModes.any { it in motisRailModes }
+        } else {
+            motisEmptyModeRailFeeds.any { it in lowerId }
+        }
+    }
+
+    private fun isWithinKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double, maxKm: Double): Boolean {
+        val dLat = (lat2 - lat1) * 111.0
+        val avgLatRad = Math.toRadians((lat1 + lat2) * 0.5)
+        val dLon = (lon2 - lon1) * 111.0 * kotlin.math.cos(avgLatRad)
+        return (dLat * dLat + dLon * dLon) <= (maxKm * maxKm)
+    }
+
+    private fun normalizeStationKey(text: String): String {
+        if (text.isEmpty()) return ""
+        val folded = text
+            .replace("İ", "I").replace("ı", "i")
+            .replace("ß", "ss")
+            .replace("ø", "o").replace("Ø", "O")
+            .replace("œ", "oe").replace("Œ", "OE")
+            .replace("æ", "ae").replace("Æ", "AE")
+            .replace("ł", "l").replace("Ł", "L")
+        val nfd = java.text.Normalizer.normalize(folded, java.text.Normalizer.Form.NFD)
+        val out = StringBuilder(nfd.length)
+        var lastWasSpace = true
+        for (i in 0 until nfd.length) {
+            val ch = nfd[i]
+            val type = Character.getType(ch)
+            if (
+                type == Character.NON_SPACING_MARK.toInt() ||
+                type == Character.COMBINING_SPACING_MARK.toInt() ||
+                type == Character.ENCLOSING_MARK.toInt()
+            ) continue
+            val lc = ch.lowercaseChar()
+            if ((lc in 'a'..'z') || (lc in '0'..'9')) {
+                out.append(lc)
+                lastWasSpace = false
+            } else if (!lastWasSpace) {
+                out.append(' ')
+                lastWasSpace = true
+            }
+        }
+        if (out.isNotEmpty() && out[out.length - 1] == ' ') out.setLength(out.length - 1)
+        return out.toString()
     }
 
     override fun getJourneyPlan(
