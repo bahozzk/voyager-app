@@ -97,7 +97,7 @@ object TransportModeFormatter {
         val primaryLeg = selectPrimaryTransitLeg(journey.legs, journey.transportType)
             ?: return formatGenericMode(journey.transportType.name)
 
-        val identity = formatTrainIdentity(primaryLeg.mode, primaryLeg.lineName, primaryLeg.tripShortName)
+        val identity = formatTrainIdentity(primaryLeg.mode, primaryLeg.lineName, primaryLeg.tripShortName, primaryLeg.agencyName)
         return identity.ifBlank { formatGenericMode(journey.transportType.name) }
     }
 
@@ -110,7 +110,29 @@ object TransportModeFormatter {
      * - routeShortName = null, tripShortName = "01371", mode = "REGIONAL_RAIL" -> "Regional Train 01371"
      * - routeShortName = null, tripShortName = null, mode = "REGIONAL_RAIL" -> "Regional Train"
      */
-    fun formatTrainIdentity(mode: String, lineName: String?, tripShortName: String? = null): String {
+    private val RER_LETTER_REGEX = Regex("""^(?:RER\s*)?([A-E])(?:\s+\d[\d\-]*|\s|$)""", RegexOption.IGNORE_CASE)
+    private val RER_EXPLICIT_REGEX = Regex("""^RER\s*([A-E])(?:\s|\d|$)""", RegexOption.IGNORE_CASE)
+    private val RER_MISSION_CODE_REGEX = Regex("""^[A-Za-z]{4}\d{0,2}$""")
+
+    fun extractRerLine(agencyName: String?, lineName: String?): String? {
+        val a = agencyName?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        val l = lineName?.trim().orEmpty()
+        if (l.isEmpty()) return null
+        RER_EXPLICIT_REGEX.find(l)?.groupValues?.get(1)?.let { return it.uppercase(Locale.ROOT) }
+        if (a == "rer" || a.startsWith("rer ") || "ratp" in a) {
+            RER_LETTER_REGEX.find(l)?.groupValues?.get(1)?.let { return it.uppercase(Locale.ROOT) }
+        }
+        return null
+    }
+
+    fun isRerMissionCode(agencyName: String?, lineName: String?, headsign: String?): Boolean {
+        if (extractRerLine(agencyName, lineName) == null) return false
+        val hs = headsign?.trim().orEmpty()
+        return RER_MISSION_CODE_REGEX.matches(hs)
+    }
+
+    fun formatTrainIdentity(mode: String, lineName: String?, tripShortName: String? = null, agencyName: String? = null): String {
+        extractRerLine(agencyName, lineName)?.let { return "RER $it" }
         val cleanLineName = lineName?.trim()?.takeIf { it.isNotBlank() }
         val cleanTripName = tripShortName?.trim()?.takeIf { it.isNotBlank() }
 

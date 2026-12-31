@@ -88,7 +88,7 @@ fun LegCard(
     val palette = VoyagerTokens.Palette
 
     val trainIdentity = remember(leg) {
-        TransportModeFormatter.formatTrainIdentity(leg.mode, leg.lineName, leg.tripShortName)
+        TransportModeFormatter.formatTrainIdentity(leg.mode, leg.lineName, leg.tripShortName, leg.agencyName)
     }
     val fromStation = remember(leg.from) { StationNameFormatter.format(leg.from) }
     val toStation = remember(leg.to) { StationNameFormatter.format(leg.to) }
@@ -293,7 +293,7 @@ fun LegCard(
                     }
 
                         // Direction / Headsign
-                        if (!leg.headsign.isNullOrBlank() && !leg.headsign.equals(leg.to, ignoreCase = true)) {
+                        if (!leg.headsign.isNullOrBlank() && !leg.headsign.equals(leg.to, ignoreCase = true) && !TransportModeFormatter.isRerMissionCode(leg.agencyName, leg.lineName, leg.headsign)) {
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.leg_direction, StationNameFormatter.format(leg.headsign)),

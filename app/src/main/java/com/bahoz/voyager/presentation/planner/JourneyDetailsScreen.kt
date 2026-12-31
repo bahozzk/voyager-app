@@ -199,7 +199,10 @@ fun JourneyDetailsScreen(
                         if (index < transitLegs.size - 1) {
                             val nextLeg = transitLegs[index + 1]
                             val transferDuration = Duration.between(leg.endTime, nextLeg.startTime)
-                            TransferGap(duration = transferDuration)
+                            TransferGap(
+                                duration = transferDuration,
+                                isStationChange = !isSameStation(leg, nextLeg)
+                            )
                         }
                     }
 
@@ -474,7 +477,7 @@ fun JourneySummaryHeader(journey: Journey) {
 // ──────────────────────────────────────────────────────────────
 
 @Composable
-fun TransferGap(duration: Duration) {
+fun TransferGap(duration: Duration, isStationChange: Boolean = false) {
     val palette = VoyagerTokens.Palette
     val isTight = duration.toMinutes() < TightTransferThresholdMinutes
     val formattedDuration = DurationFormatter.formatTransfer(duration)
@@ -537,7 +540,7 @@ fun TransferGap(duration: Duration) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.DirectionsWalk,
+                        imageVector = if (isStationChange) Icons.AutoMirrored.Outlined.DirectionsWalk else Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = palette.text.secondary,
                         modifier = Modifier.size(13.dp)
@@ -555,4 +558,20 @@ fun TransferGap(duration: Duration) {
             }
         }
     }
+}
+
+
+private fun isSameStation(leg: Leg, nextLeg: Leg): Boolean {
+    val a = StationNameFormatter.format(leg.to).trim().lowercase(java.util.Locale.ROOT)
+    val b = StationNameFormatter.format(nextLeg.from).trim().lowercase(java.util.Locale.ROOT)
+    if (a.isNotEmpty() && a == b) return true
+    val hasCoords = leg.toLat != 0.0 && leg.toLon != 0.0 && nextLeg.fromLat != 0.0 && nextLeg.fromLon != 0.0
+    if (hasCoords) {
+        val dist = FloatArray(1)
+        android.location.Location.distanceBetween(
+            leg.toLat, leg.toLon, nextLeg.fromLat, nextLeg.fromLon, dist
+        )
+        return dist[0] <= 400f
+    }
+    return a.length >= 5 && b.length >= 5 && (a.contains(b) || b.contains(a))
 }

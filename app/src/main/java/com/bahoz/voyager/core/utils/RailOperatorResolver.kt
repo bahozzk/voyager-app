@@ -36,6 +36,19 @@ object RailOperatorResolver {
     private val SJ = RailOperatorBrand("sj", "SJ", "logo_sj.svg", Color(0xFF007A33), Color.White)
     private val VY = RailOperatorBrand("vy", "Vy", "logo_vy.svg", Color(0xFF008450), Color.White)
     private val TCDD = RailOperatorBrand("tcdd", "TCDD", "logo_tcdd.svg", Color(0xFF005596), Color.White)
+    private val BDZ = RailOperatorBrand("bdz", "BDŽ", "logo_bdz.svg", Color(0xFF0057B7), Color.White)
+    private val LEO = RailOperatorBrand("leo", "LEO", "logo_leo_express.svg", Color(0xFF1A1A1A), Color(0xFFFFB800))
+    private val ZSSK = RailOperatorBrand("zssk", "ZSSK", "logo_zssk.svg", Color(0xFFE30613), Color.White)
+    private val RER = RailOperatorBrand("rer", "RER", null, Color(0xFF003CA6), Color.White)
+    private val RER_A = RailOperatorBrand("rer_a", "RER A", "logo_rer_a.svg", Color(0xFFE3051C), Color.White)
+    private val RER_B = RailOperatorBrand("rer_b", "RER B", "logo_rer_b.svg", Color(0xFF5291CE), Color.White)
+    private val RER_C = RailOperatorBrand("rer_c", "RER C", "logo_rer_c.svg", Color(0xFFFFCE00), Color(0xFF1A1A1A))
+    private val RER_D = RailOperatorBrand("rer_d", "RER D", "logo_rer_d.svg", Color(0xFF00814F), Color.White)
+    private val RER_E = RailOperatorBrand("rer_e", "RER E", "logo_rer_e.svg", Color(0xFFC04191), Color.White)
+    private val RER_LINE_REGEX = Regex("""^(?:RER\s*)?([A-E])(?:\s|\d|$)""")
+    private val RER_PREFIX_REGEX = Regex("""^RER\s*[A-E](?:\s|\d|$)""")
+    private val SBAHN = RailOperatorBrand("sbahn", "S", "logo_sbahn.svg", Color(0xFF008D4F), Color.White)
+    private val CERCANIAS = RailOperatorBrand("cercanias", "C", "logo_cercanias.svg", Color(0xFFE30613), Color.White)
     private val CFR = RailOperatorBrand("cfr", "CFR", "logo_cfr.svg", Color(0xFF0052A5), Color.White)
     private val HELLENIC = RailOperatorBrand("hellenic", "HT", "logo_hellenic.svg", Color(0xFF0D2C54), Color.White)
     private val SZ = RailOperatorBrand("sz", "SŽ", "logo_sz.svg", Color(0xFF005CA9), Color.White)
@@ -48,6 +61,15 @@ object RailOperatorResolver {
     private val EUSKOTREN = RailOperatorBrand("euskotren", "ET", "logo_euskotren.svg", Color(0xFF004987), Color.White)
     private val BLABLACAR = RailOperatorBrand("blablacar", "BBC", "logo_blablacar_bus.svg", Color(0xFF00AFF5), Color.White)
     private val ITABUS = RailOperatorBrand("itabus", "ITA", null, Color(0xFF0055B8), Color.White)
+
+    private fun resolveRer(l: String): RailOperatorBrand = when (RER_LINE_REGEX.find(l)?.groupValues?.get(1)) {
+        "A" -> RER_A
+        "B" -> RER_B
+        "C" -> RER_C
+        "D" -> RER_D
+        "E" -> RER_E
+        else -> RER
+    }
 
     fun resolve(agencyName: String?, lineName: String?): RailOperatorBrand? {
         val a = agencyName?.trim()?.lowercase(Locale.ROOT).orEmpty()
@@ -68,6 +90,7 @@ object RailOperatorResolver {
                 "BLABLACAR" in l || "BLABLABUS" in l -> return BLABLACAR
                 "ITABUS" in l -> return ITABUS
                 l.startsWith("RJX") || l.startsWith("RAILJET") || l.startsWith("NJ ") || l.startsWith("NIGHTJET") -> return OBB
+                RER_PREFIX_REGEX.containsMatchIn(l) -> return resolveRer(l)
             }
         }
 
@@ -85,6 +108,13 @@ object RailOperatorResolver {
                 "regiojet" in a || "student agency" in a -> return REGIOJET
                 "blablacar" in a || "blablabus" in a -> return BLABLACAR
                 "itabus" in a -> return ITABUS
+                "bdz" in a || "bdž" in a || "бдж" in a || "български" in a || "bulgarian" in a -> return BDZ
+                "leo express" in a -> return LEO
+                "zssk" in a || "železničná spoločnosť" in a || "zeleznicna spolocnost" in a -> return ZSSK
+                a == "rer" || a.startsWith("rer ") -> return resolveRer(l)
+                "ratp" in a && RER_LINE_REGEX.containsMatchIn(l) -> return resolveRer(l)
+                "s-bahn" in a || "sbahn" in a -> return SBAHN
+                "cercanias" in a || "cercanías" in a || "rodalies" in a -> return CERCANIAS
                 "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
                 "db " in a || "deutsche bahn" in a || a == "db" || "db regio" in a -> return DB
                 "renfe" in a -> return RENFE
@@ -121,6 +151,8 @@ object RailOperatorResolver {
                 l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
                 l.startsWith("ICE") || l.startsWith("RE ") || l.startsWith("RB ") -> return DB
                 l.startsWith("YHT") || l.startsWith("TCDD") -> return TCDD
+                l.startsWith("BDZ") || l.startsWith("BDŽ") || l.startsWith("МБВ") || l.startsWith("MBV") -> return BDZ
+                l.startsWith("LEO ") || l == "LEO" -> return LEO
                 l.startsWith("LNER") -> return LNER
                 l.startsWith("XC") && l.length > 2 && l[2].isDigit() -> return CROSSCOUNTRY
                 l.startsWith("ODEG") -> return ODEG
