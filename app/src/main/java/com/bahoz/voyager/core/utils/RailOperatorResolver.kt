@@ -96,25 +96,27 @@ object RailOperatorResolver {
 
     private val RER_LINE_REGEX = Regex("""^(?:RER\s*)?([A-E])(?:\s|\d|$)""")
     private val RER_PREFIX_REGEX = Regex("""^RER\s*[A-E](?:\s|\d|$)""")
-    private val RER_AGENCY_REGEX = Regex("""(?<![a-z0-9])rer(?![a-z0-9])""")
-    private val SBAHN_REGEX = Regex("""(?<![a-z0-9])s-?bahn(?![a-z0-9])""")
-    private val NS_REGEX = Regex("""(?<![a-z0-9])ns(?![a-z0-9])""")
-    private val DB_REGEX = Regex("""(?<![a-z0-9])db(?![a-z0-9])""")
-    private val MAV_REGEX = Regex("""(?<![a-z0-9])m[aá]v(?![a-z0-9])""")
-    private val SBB_REGEX = Regex("""(?<![a-z0-9])(sbb|cff|ffs|bls|sob|rhb)(?![a-z0-9])""")
-    private val DSB_REGEX = Regex("""(?<![a-z0-9])dsb(?![a-z0-9])""")
-    private val SJ_REGEX = Regex("""(?<![a-z0-9])sj(?![a-z0-9])""")
-    private val VR_REGEX = Regex("""(?<![a-z0-9])vr(?![a-z0-9])""")
-    private val VY_REGEX = Regex("""(?<![a-z0-9])vy(?![a-z0-9])""")
-    private val CP_REGEX = Regex("""(?<![a-z0-9])cp(?![a-z0-9])""")
-    private val CFL_REGEX = Regex("""(?<![a-z0-9])cfl(?![a-z0-9])""")
-    private val BRB_REGEX = Regex("""(?<![a-z0-9])brb(?![a-z0-9])""")
-    private val BTE_REGEX = Regex("""(?<![a-z0-9])bte(?![a-z0-9])""")
-    private val TPE_REGEX = Regex("""(?<![a-z0-9])tpe(?![a-z0-9])""")
-    private val GWR_REGEX = Regex("""(?<![a-z0-9])gwr(?![a-z0-9])""")
-    private val EMR_REGEX = Regex("""(?<![a-z0-9])emr(?![a-z0-9])""")
-    private val TFW_REGEX = Regex("""(?<![a-z0-9])tfw(?![a-z0-9])""")
-    private val ARRIVA_REGEX = Regex("""(?<![a-z0-9])arriva(?![a-z0-9])""")
+    private val RER_AGENCY_REGEX = Regex("""(?<![\p{L}\p{N}])rer(?![\p{L}\p{N}])""")
+    private val SBAHN_REGEX = Regex("""(?<![\p{L}\p{N}])s-?bahn(?![\p{L}\p{N}])""")
+    private val NS_REGEX = Regex("""(?<![\p{L}\p{N}])ns(?![\p{L}\p{N}])""")
+    private val DB_REGEX = Regex("""(?<![\p{L}\p{N}])db(?![\p{L}\p{N}])""")
+    private val MAV_REGEX = Regex("""(?<![\p{L}\p{N}])m[aá]v(?![\p{L}\p{N}])""")
+    private val SBB_REGEX = Regex("""(?<![\p{L}\p{N}])(sbb|cff|ffs|bls|sob|rhb)(?![\p{L}\p{N}])""")
+    private val DSB_REGEX = Regex("""(?<![\p{L}\p{N}])dsb(?![\p{L}\p{N}])""")
+    private val SJ_REGEX = Regex("""(?<![\p{L}\p{N}])sj(?![\p{L}\p{N}])""")
+    private val VR_REGEX = Regex("""(?<![\p{L}\p{N}])vr(?![\p{L}\p{N}])""")
+    private val VY_REGEX = Regex("""(?<![\p{L}\p{N}])vy(?![\p{L}\p{N}])""")
+    private val CP_REGEX = Regex("""(?<![\p{L}\p{N}])cp(?![\p{L}\p{N}])""")
+    private val CFL_REGEX = Regex("""(?<![\p{L}\p{N}])cfl(?![\p{L}\p{N}])""")
+    private val BRB_REGEX = Regex("""(?<![\p{L}\p{N}])brb(?![\p{L}\p{N}])""")
+    private val BTE_REGEX = Regex("""(?<![\p{L}\p{N}])bte(?![\p{L}\p{N}])""")
+    private val TPE_REGEX = Regex("""(?<![\p{L}\p{N}])tpe(?![\p{L}\p{N}])""")
+    private val GWR_REGEX = Regex("""(?<![\p{L}\p{N}])gwr(?![\p{L}\p{N}])""")
+    private val EMR_REGEX = Regex("""(?<![\p{L}\p{N}])emr(?![\p{L}\p{N}])""")
+    private val TFW_REGEX = Regex("""(?<![\p{L}\p{N}])tfw(?![\p{L}\p{N}])""")
+    private val LNER_REGEX = Regex("""(?<![\p{L}\p{N}])lner(?![\p{L}\p{N}])""")
+    private val OBB_REGEX = Regex("""(?<![\p{L}\p{N}])(obb|oebb)(?![\p{L}\p{N}])""")
+    private val ARRIVA_REGEX = Regex("""(?<![\p{L}\p{N}])arriva(?![\p{L}\p{N}])""")
 
     private fun resolveRer(l: String): RailOperatorBrand = when (RER_LINE_REGEX.find(l)?.groupValues?.get(1)) {
         "A" -> RER_A; "B" -> RER_B; "C" -> RER_C; "D" -> RER_D; "E" -> RER_E
@@ -169,7 +171,7 @@ object RailOperatorResolver {
             a == "northern" || "northern trains" in a || "northern rail" in a -> return NORTHERN
             "transport for wales" in a || TFW_REGEX.containsMatchIn(a) -> return TFW
             "transpennine" in a || TPE_REGEX.containsMatchIn(a) -> return TPE
-            "lner" in a || "london north eastern" in a -> return LNER
+            LNER_REGEX.containsMatchIn(a) || "london north eastern" in a -> return LNER
             "crosscountry" in a || "cross country" in a -> return CROSSCOUNTRY
             "national express" in a -> return NATIONAL_EXPRESS
             ARRIVA_REGEX.containsMatchIn(a) -> return ARRIVA
@@ -193,13 +195,13 @@ object RailOperatorResolver {
             "skånetrafiken" in a || "skanetrafiken" in a -> return SKANETRAFIKEN
             "västtrafik" in a || "vasttrafik" in a -> return VASTTRAFIK
             "elron" in a || "eesti liinirongid" in a -> return ELRON
-            "sncf" in a || "inoui" in a || "voyageurs" in a || "intercit" in a -> return SNCF
+            "sncf" in a || "inoui" in a || "voyageurs" in a || "intercités" in a || "intercites" in a -> return SNCF
             "deutsche bahn" in a || DB_REGEX.containsMatchIn(a) -> return DB
             "renfe" in a -> return RENFE
             "comboios de portugal" in a || CP_REGEX.containsMatchIn(a) -> return CP
             "trenitalia" in a -> return TRENITALIA
             "schweizerische bundesbahnen" in a || SBB_REGEX.containsMatchIn(a) -> return SBB
-            "österreichische bundesbahnen" in a || "öbb" in a || "obb" in a || "oebb" in a -> return OBB
+            "österreichische bundesbahnen" in a || "öbb" in a || OBB_REGEX.containsMatchIn(a) -> return OBB
             "nederlandse spoorwegen" in a || NS_REGEX.containsMatchIn(a) -> return NS
             "sncb" in a || "nmbs" in a -> return SNCB
             "chemins de fer luxembourgeois" in a || CFL_REGEX.containsMatchIn(a) -> return CFL
@@ -222,7 +224,7 @@ object RailOperatorResolver {
         }
 
         if (l.isNotEmpty()) when {
-            l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCIT") || l.startsWith("ICN ") || l == "ICN" -> return SNCF
+            l.startsWith("TGV") || l.startsWith("INOUI") || l.startsWith("TER ") || l == "TER" || l.startsWith("INTERCITÉ") || l.startsWith("INTERCITE") || l.startsWith("ICN ") || l == "ICN" -> return SNCF
             l.startsWith("AVE") || l.startsWith("AVLO") || l.startsWith("ALVIA") || l.startsWith("EUROMED") || l.startsWith("AVANT") -> return RENFE
             l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
             l.startsWith("ICE") -> return DB
