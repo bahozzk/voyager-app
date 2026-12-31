@@ -145,21 +145,39 @@ fun GlobalTripsMapContent(
             mapView.setTileSource(TileSourceFactory.MAPNIK)
         }
         if (isDark) {
-            // Desaturated monochrome dark filter for standard OpenStreetMap tiles.
-            // Converting to pure grayscale first eliminates purple (forests) and brown (oceans) artifacts,
-            // producing clean charcoal slate land, dark slate water, and crisp white/light gray labels.
-            val scale = if (isOled) -0.88f else -0.82f
-            val offset = if (isOled) 225f else 220f
-            val rWeight = 0.213f * scale
-            val gWeight = 0.715f * scale
-            val bWeight = 0.072f * scale
-
+            // Hue-preserving dark filter: invert + 180° hue rotation keeps blue seas and green forests
+            // instead of turning them brown/purple or washing them out to flat grayscale.
             val matrix = ColorMatrix(
                 floatArrayOf(
-                    rWeight, gWeight, bWeight, 0f, offset,
-                    rWeight, gWeight, bWeight, 0f, offset,
-                    rWeight, gWeight, bWeight, 0f, offset,
+                    -1f, 0f, 0f, 0f, 255f,
+                    0f, -1f, 0f, 0f, 255f,
+                    0f, 0f, -1f, 0f, 255f,
                     0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val hueRotate180 = ColorMatrix(
+                floatArrayOf(
+                    -0.574f, 1.430f, 0.144f, 0f, 0f,
+                    0.426f, 0.430f, 0.144f, 0f, 0f,
+                    0.426f, 1.430f, -0.856f, 0f, 0f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            matrix.postConcat(hueRotate180)
+            matrix.postConcat(ColorMatrix().apply { setSaturation(if (isOled) 1.15f else 1.25f) })
+
+            val scale = if (isOled) 0.80f else 0.86f
+            val shiftR = if (isOled) 6f else 18f
+            val shiftG = if (isOled) 10f else 22f
+            val shiftB = if (isOled) 18f else 30f
+            matrix.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        scale, 0f, 0f, 0f, shiftR,
+                        0f, scale, 0f, 0f, shiftG,
+                        0f, 0f, scale, 0f, shiftB,
+                        0f, 0f, 0f, 1f, 0f
+                    )
                 )
             )
             mapView.overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(matrix))
