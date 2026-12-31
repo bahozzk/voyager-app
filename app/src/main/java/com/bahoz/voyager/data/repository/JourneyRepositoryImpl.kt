@@ -618,8 +618,8 @@ class JourneyRepositoryImpl @Inject constructor(
                                     priceState = PriceState.Idle
                                 )
                             }
-                            val timeFiltered = if (fromIsMeta && !usedMorningFallback) {
-                                mapped.filter { it.first >= requestedInstant }.ifEmpty { mapped }
+                            val timeFiltered = if (!usedMorningFallback) {
+                                mapped.filter { it.first >= requestedInstant }
                             } else {
                                 mapped
                             }
