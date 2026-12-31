@@ -36,6 +36,16 @@ object RailOperatorResolver {
     private val SJ = RailOperatorBrand("sj", "SJ", "logo_sj.svg", Color(0xFF007A33), Color.White)
     private val VY = RailOperatorBrand("vy", "Vy", "logo_vy.svg", Color(0xFF008450), Color.White)
     private val TCDD = RailOperatorBrand("tcdd", "TCDD", "logo_tcdd.svg", Color(0xFF005596), Color.White)
+    private val CFR = RailOperatorBrand("cfr", "CFR", "logo_cfr.svg", Color(0xFF0052A5), Color.White)
+    private val HELLENIC = RailOperatorBrand("hellenic", "HT", "logo_hellenic.svg", Color(0xFF0D2C54), Color.White)
+    private val SZ = RailOperatorBrand("sz", "SŽ", "logo_sz.svg", Color(0xFF005CA9), Color.White)
+    private val VR = RailOperatorBrand("vr", "VR", "logo_vr.svg", Color(0xFF009B48), Color.White)
+    private val LNER = RailOperatorBrand("lner", "LNER", "logo_lner.svg", Color(0xFFCE0E2D), Color.White)
+    private val CROSSCOUNTRY = RailOperatorBrand("crosscountry", "XC", "logo_crosscountry.svg", Color(0xFF660F21), Color.White)
+    private val POLREGIO = RailOperatorBrand("polregio", "PR", "logo_polregio.svg", Color(0xFF004F9F), Color.White)
+    private val DSB = RailOperatorBrand("dsb", "DSB", "logo_dsb.svg", Color(0xFFC8102E), Color.White)
+    private val ODEG = RailOperatorBrand("odeg", "ODEG", "logo_odeg.svg", Color(0xFF006F44), Color.White)
+    private val EUSKOTREN = RailOperatorBrand("euskotren", "ET", "logo_euskotren.svg", Color(0xFF004987), Color.White)
     private val BLABLACAR = RailOperatorBrand("blablacar", "BBC", "logo_blablacar_bus.svg", Color(0xFF00AFF5), Color.White)
     private val ITABUS = RailOperatorBrand("itabus", "ITA", null, Color(0xFF0055B8), Color.White)
 
@@ -48,7 +58,7 @@ object RailOperatorResolver {
             when {
                 "LYRIA" in l -> return LYRIA
                 "OUIGO" in l -> return OUIGO
-                "EUROSTAR" in l || "THALYS" in l -> return EUROSTAR
+                "EUROSTAR" in l || "THALYS" in l || l.startsWith("EST ") -> return EUROSTAR
                 l.startsWith("FLIXBUS") || l.startsWith("FLIXTRAIN") || l.startsWith("FLX") -> return FLIX
                 "IRYO" in l -> return IRYO
                 "ITALO" in l -> return ITALO
@@ -72,7 +82,7 @@ object RailOperatorResolver {
                 "trenord" in a -> return TRENORD
                 "italo" in a || "ntv" in a -> return ITALO
                 "westbahn" in a -> return WESTBAHN
-                "regiojet" in a -> return REGIOJET
+                "regiojet" in a || "student agency" in a -> return REGIOJET
                 "blablacar" in a || "blablabus" in a -> return BLABLACAR
                 "itabus" in a -> return ITABUS
                 "sncf" in a || "inoui" in a || "voyageurs" in a -> return SNCF
@@ -88,8 +98,18 @@ object RailOperatorResolver {
                 "máv" in a || "mav" in a -> return MAV
                 "hž" in a || "hzpp" in a -> return HZ
                 a == "sj" || "sj ab" in a -> return SJ
-                a == "vy" || "vy gruppen" in a || "entur" in a -> return VY
+                a == "vy" || a.startsWith("vy ") || "vy gruppen" in a || "entur" in a -> return VY
                 "tcdd" in a -> return TCDD
+                "cfr" in a || "căile ferate" in a || "călători" in a -> return CFR
+                "hellenic train" in a -> return HELLENIC
+                "sž" in a || "slovenske železnice" in a || "potniški promet" in a -> return SZ
+                a == "vr" || a.startsWith("vr ") || "vr-yhtymä" in a -> return VR
+                "lner" in a || "london north eastern" in a -> return LNER
+                "crosscountry" in a || "cross country" in a -> return CROSSCOUNTRY
+                "polregio" in a -> return POLREGIO
+                a == "dsb" || a.startsWith("dsb ") -> return DSB
+                "odeg" in a || "ostdeutsche eisenbahn" in a -> return ODEG
+                "euskotren" in a -> return EUSKOTREN
             }
         }
 
@@ -101,6 +121,9 @@ object RailOperatorResolver {
                 l.startsWith("FRECCIA") || l.startsWith("FR ") || l.startsWith("FA ") || l.startsWith("FB ") -> return TRENITALIA
                 l.startsWith("ICE") || l.startsWith("RE ") || l.startsWith("RB ") -> return DB
                 l.startsWith("YHT") || l.startsWith("TCDD") -> return TCDD
+                l.startsWith("LNER") -> return LNER
+                l.startsWith("XC") && l.length > 2 && l[2].isDigit() -> return CROSSCOUNTRY
+                l.startsWith("ODEG") -> return ODEG
                 l.startsWith("SBB") -> return SBB
             }
         }
