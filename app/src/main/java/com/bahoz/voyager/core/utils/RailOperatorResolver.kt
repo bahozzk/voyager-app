@@ -71,7 +71,7 @@ object RailOperatorResolver {
     private val KM = RailOperatorBrand("km", "KM", "logo_km.svg", Color(0xFF009B3A), Color.White)
     private val SKM_WARSZAWA = RailOperatorBrand("skm_warszawa", "SKM", "logo_skm_warszawa.svg", Color(0xFFD9261C), Color.White)
     private val WTP = RailOperatorBrand("wtp", "WTP", "logo_wtp.svg", Color(0xFFD9261C), Color.White)
-    private val MAV = RailOperatorBrand("mav", "MÁV", "logo_mav.svg", Color(0xFF0055A4), Color.White)
+    private val MAV = RailOperatorBrand("mav", "MÁV", "logo_mav.svg", Color(0xFF005AA9), Color.White)
     private val GYSEV = RailOperatorBrand("gysev", "GYSEV", "logo_gysev.svg", Color(0xFF007A33), Color(0xFFFFD100))
     private val CFR = RailOperatorBrand("cfr", "CFR", "logo_cfr.svg", Color(0xFF0052A5), Color.White)
     private val IRC = RailOperatorBrand("irc", "IRC", "logo_irc.svg", Color(0xFFD62828), Color.White)
@@ -93,6 +93,9 @@ object RailOperatorResolver {
     private val FLYTOGET = RailOperatorBrand("flytoget", "FLY", "logo_flytoget.svg", Color(0xFFEC6608), Color.White)
     private val DSB = RailOperatorBrand("dsb", "DSB", "logo_dsb.svg", Color(0xFFC8102E), Color.White)
     private val VR = RailOperatorBrand("vr", "VR", "logo_vr.svg", Color(0xFF009B48), Color.White)
+    private val SRBIJA_VOZ = RailOperatorBrand("srbija_voz", "SV", "logo_srbija_voz.svg", Color(0xFFD62828), Color.White)
+    private val ZPCG = RailOperatorBrand("zpcg", "ŽPCG", "logo_zpcg.svg", Color(0xFF004B87), Color.White)
+    private val MZ_TRANSPORT = RailOperatorBrand("mz_transport", "MŽ", "logo_mz_transport.svg", Color(0xFF1D4ED8), Color.White)
     private val LTG_LINK = RailOperatorBrand("ltg_link", "LTG", "logo_ltg_link.svg", Color(0xFFE30613), Color.White)
     private val VIVI = RailOperatorBrand("vivi", "VIVI", null, Color(0xFF009A44), Color.White)
     private val ELRON = RailOperatorBrand("elron", "ELR", "logo_elron.svg", Color(0xFFF36F21), Color.White)
@@ -242,6 +245,9 @@ object RailOperatorResolver {
             SJ_REGEX.containsMatchIn(a) -> return SJ
             VY_REGEX.containsMatchIn(a) || "entur" in a -> return VY
             VR_REGEX.containsMatchIn(a) -> return VR
+            "srbija voz" in a || "србија воз" in a -> return SRBIJA_VOZ
+            "žpcg" in a || "zpcg" in a || "željeznički prevoz crne gore" in a -> return ZPCG
+            "македонски железници" in a || "macedonian railways" in a || "mz transport" in a -> return MZ_TRANSPORT
             "norrtåg" in a || "norrtag" in a -> return VR
             "ltg link" in a || "ltg-link" in a || "lietuvos geležinkeliai" in a -> return LTG_LINK
             "vivi" in a || "pasažieru vilciens" in a || "pasazieru vilciens" in a -> return VIVI
