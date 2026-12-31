@@ -97,7 +97,7 @@ object RailOperatorResolver {
     private val ZPCG = RailOperatorBrand("zpcg", "ŽPCG", "logo_zpcg.svg", Color(0xFF004B87), Color.White)
     private val MZ_TRANSPORT = RailOperatorBrand("mz_transport", "MŽ", "logo_mz_transport.svg", Color(0xFF1D4ED8), Color.White)
     private val LTG_LINK = RailOperatorBrand("ltg_link", "LTG", "logo_ltg_link.svg", Color(0xFFE30613), Color.White)
-    private val VIVI = RailOperatorBrand("vivi", "VIVI", null, Color(0xFF009A44), Color.White)
+    private val VIVI = RailOperatorBrand("vivi", "VIVI", "logo_vivi.svg", Color(0xFF009A44), Color.White)
     private val ELRON = RailOperatorBrand("elron", "ELR", "logo_elron.svg", Color(0xFFF36F21), Color.White)
     private val BLABLACAR = RailOperatorBrand("blablacar", "BBC", "logo_blablacar_bus.svg", Color(0xFF00AFF5), Color.White)
     private val ITABUS = RailOperatorBrand("itabus", "ITA", null, Color(0xFF0055B8), Color.White)
