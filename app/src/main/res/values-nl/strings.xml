@@ -410,4 +410,11 @@
     <string name="alert_notif_channel_desc">Meldingen wanneer treinschema\'s openen voor gevolgde datums</string>
     <string name="alert_notif_title">Treinen beschikbaar: %1$s → %2$s</string>
     <string name="alert_notif_body">Dienstregelingen voor %1$s zijn beschikbaar. Tik om te bekijken en toe te voegen.</string>
+    <string name="alert_active_route_subtitle">Melding actief voor deze route (%1$s). We waarschuwen je zodra tijden openen.</string>
+    <string name="alert_available_card_title">Treinen zijn nu beschikbaar</string>
+    <string name="alert_available_card_subtitle">Er zijn tijden verschenen voor %1$s. Bekijk resultaten of verwijder de melding.</string>
+    <string name="alerts_sheet_title">Gevolgde routes</string>
+    <string name="alerts_status_available">Nu beschikbaar • %1$s</string>
+    <string name="alerts_status_waiting">Wachtend • %1$s</string>
+    <string name="alerts_bell_cd">Gevolgde routemeldingen</string>
 </resources>

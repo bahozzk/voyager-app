@@ -410,4 +410,11 @@
     <string name="alert_notif_channel_desc">Powiadomienia o pojawieniu się rozkładów jazdy dla obserwowanych dat</string>
     <string name="alert_notif_title">Dostępne pociągi: %1$s → %2$s</string>
     <string name="alert_notif_body">Rozkład na %1$s jest już dostępny. Dotknij, aby zobaczyć i dodać do podróży.</string>
+    <string name="alert_active_route_subtitle">Alert aktywny dla tej trasy (%1$s). Powiadomimy Cię po pojawieniu się rozkładu.</string>
+    <string name="alert_available_card_title">Pociągi są już dostępne</string>
+    <string name="alert_available_card_subtitle">Pojawił się rozkład na %1$s. Zobacz wyniki lub usuń alert.</string>
+    <string name="alerts_sheet_title">Obserwowane trasy</string>
+    <string name="alerts_status_available">Dostępne • %1$s</string>
+    <string name="alerts_status_waiting">Oczekiwanie • %1$s</string>
+    <string name="alerts_bell_cd">Alerty obserwowanych tras</string>
 </resources>

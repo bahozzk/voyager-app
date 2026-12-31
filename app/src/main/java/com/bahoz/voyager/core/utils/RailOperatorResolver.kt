@@ -106,6 +106,7 @@ object RailOperatorResolver {
     private val RER_C = RailOperatorBrand("rer_c", "RER C", "logo_rer_c.svg", Color(0xFFFFCE00), Color(0xFF1A1A1A))
     private val RER_D = RailOperatorBrand("rer_d", "RER D", "logo_rer_d.svg", Color(0xFF00814F), Color.White)
     private val RER_E = RailOperatorBrand("rer_e", "RER E", "logo_rer_e.svg", Color(0xFFC04191), Color.White)
+    private val RATP = RailOperatorBrand("ratp", "RATP", "logo_ratp.svg", Color(0xFF14C5B4), Color.White)
 
     private val RER_LINE_REGEX = Regex("""^(?:RER\s*)?([A-E])(?:\s|\d|$)""")
     private val RER_PREFIX_REGEX = Regex("""^RER\s*[A-E](?:\s|\d|$)""")
@@ -172,6 +173,7 @@ object RailOperatorResolver {
             "itabus" in a -> return ITABUS
             RER_AGENCY_REGEX.containsMatchIn(a) -> return resolveRer(l)
             "ratp" in a && RER_LINE_REGEX.containsMatchIn(l) -> return resolveRer(l)
+            "ratp" in a -> return RATP
             SBAHN_REGEX.containsMatchIn(a) -> return SBAHN
             "cercanias" in a || "cercanías" in a || "rodalies" in a -> return CERCANIAS
             "london overground" in a -> return LONDON_OVERGROUND

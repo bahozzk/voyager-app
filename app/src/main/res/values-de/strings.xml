@@ -410,4 +410,11 @@
     <string name="alert_notif_channel_desc">Benachrichtigungen, sobald Zugfahrpläne für deine gespeicherten Daten verfügbar sind</string>
     <string name="alert_notif_title">Züge verfügbar: %1$s → %2$s</string>
     <string name="alert_notif_body">Fahrpläne für %1$s sind jetzt verfügbar. Tippe zum Ansehen und Hinzufügen.</string>
+    <string name="alert_active_route_subtitle">Hinweis für diese Strecke aktiv (%1$s). Wir melden uns, sobald Fahrpläne erscheinen.</string>
+    <string name="alert_available_card_title">Züge sind jetzt verfügbar</string>
+    <string name="alert_available_card_subtitle">Fahrpläne für %1$s sind erschienen. Ergebnisse ansehen oder Hinweis entfernen.</string>
+    <string name="alerts_sheet_title">Gespeicherte Strecken</string>
+    <string name="alerts_status_available">Jetzt verfügbar • %1$s</string>
+    <string name="alerts_status_waiting">Wartet • %1$s</string>
+    <string name="alerts_bell_cd">Streckenbenachrichtigungen</string>
 </resources>

@@ -410,4 +410,11 @@
     <string name="alert_notif_channel_desc">Notifications lorsque les horaires de train sont publiés pour vos dates suivies</string>
     <string name="alert_notif_title">Trains disponibles : %1$s → %2$s</string>
     <string name="alert_notif_body">Les horaires du %1$s sont disponibles. Touchez pour voir et ajouter à votre voyage.</string>
+    <string name="alert_active_route_subtitle">Alerte active sur ce trajet (%1$s). Vous serez prévenu dès l\'ouverture.</string>
+    <string name="alert_available_card_title">Des trains sont disponibles</string>
+    <string name="alert_available_card_subtitle">Des horaires sont apparus pour le %1$s. Consultez les résultats ou supprimez l\'alerte.</string>
+    <string name="alerts_sheet_title">Trajets suivis</string>
+    <string name="alerts_status_available">Disponible • %1$s</string>
+    <string name="alerts_status_waiting">En attente • %1$s</string>
+    <string name="alerts_bell_cd">Alertes de trajets suivis</string>
 </resources>

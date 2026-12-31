@@ -23,29 +23,30 @@ class RouteAvailabilityJobService : JobService() {
         scope = s
         s.launch {
             try {
+                val nowMs = System.currentTimeMillis()
                 val today = LocalDate.now()
                 val alerts = repository.getAllAlerts()
                 if (alerts.isEmpty()) { scheduler.cancelPeriodicCheck(); return@launch }
                 val remaining = mutableListOf<RouteAlert>()
                 val fmt = DateTimeFormatter.ofPattern("HH:mm")
+                var changed = false
                 for (alert in alerts) {
-                    if (alert.targetDate.isBefore(today)) continue
+                    if (alert.isExpired(nowMs, today)) { changed = true; continue }
+                    if (alert.isAvailable) { remaining.add(alert); continue }
                     val openTime = checker.findAvailableOpenTimeForAlert(alert)
-                    if (openTime != null) RouteAlertNotificationHelper.showAvailableNotification(applicationContext, alert, openTime.format(fmt))
-                    else remaining.add(alert)
+                    if (openTime != null) {
+                        val ot = openTime.format(fmt)
+                        RouteAlertNotificationHelper.showAvailableNotification(applicationContext, alert, ot)
+                        remaining.add(alert.copy(openTimeOverrideIso = ot, availableAtMillis = nowMs))
+                        changed = true
+                    } else remaining.add(alert)
                 }
-                if (remaining.size != alerts.size) repository.replaceAll(remaining)
-                if (remaining.isEmpty()) scheduler.cancelPeriodicCheck()
-            } finally {
-                if (!stopped) jobFinished(params, false)
-            }
+                if (changed) repository.replaceAll(remaining)
+                if (remaining.none { !it.isAvailable }) scheduler.cancelPeriodicCheck()
+            } finally { if (!stopped) jobFinished(params, false) }
         }
         return true
     }
 
-    override fun onStopJob(params: JobParameters): Boolean {
-        stopped = true
-        scope?.cancel()
-        return true
-    }
+    override fun onStopJob(params: JobParameters): Boolean { stopped = true; scope?.cancel(); return true }
 }

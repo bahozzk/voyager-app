@@ -175,9 +175,23 @@ fun JourneyResultsScreen(
     var showTimePicker by remember { mutableStateOf(false) }
 
     // Auto-expand search modify header when search yields no itineraries
-    LaunchedEffect(resultsState) {
+    val routeAlertKey = when (val s = resultsState) {
+        is ResultsState.TimetableUnavailable -> RouteAlert.buildRouteId(s.fromStation, s.toStation)
+        is ResultsState.Success -> {
+            val sF = s.searchedFrom; val sT = s.searchedTo; val sDt = s.searchedDateTime
+            if (s.itineraries.isEmpty() && s.searchedMode == TransitMode.TRAIN && sF != null && sT != null && sDt != null && sDt.toLocalDate().isAfter(LocalDate.now())) {
+                RouteAlert.buildRouteId(sF, sT)
+            } else null
+        }
+        else -> null
+    }
+    val matchedAlert = routeAlertKey?.let { key -> activeAlerts.firstOrNull { it.routeKey == key } }
+    val alertFeatureReady = routeAlertKey != null && (matchedAlert != null || availabilityCheckState is RouteAvailabilityCheckState.Available)
+
+    LaunchedEffect(resultsState, alertFeatureReady) {
         val s = resultsState
-        if (s is ResultsState.Success && s.itineraries.isEmpty() && !(s.searchedMode == TransitMode.TRAIN && s.searchedDateTime?.toLocalDate()?.isAfter(LocalDate.now()) == true)) {
+        if (alertFeatureReady) isSearchExpanded = true
+        else if (s is ResultsState.Success && s.itineraries.isEmpty() && !(s.searchedMode == TransitMode.TRAIN && s.searchedDateTime?.toLocalDate()?.isAfter(LocalDate.now()) == true)) {
             isSearchExpanded = true
         }
     }
@@ -256,11 +270,21 @@ fun JourneyResultsScreen(
                     if (state.itineraries.isEmpty()) {
                         val sF = state.searchedFrom; val sT = state.searchedTo; val sDt = state.searchedDateTime
                         val canAlert = state.searchedMode == TransitMode.TRAIN && sF != null && sT != null && sDt != null && sDt.toLocalDate().isAfter(LocalDate.now())
-                        val aId = if (canAlert) RouteAlert.buildId(sF!!, sT!!, sDt!!.toLocalDate()) else null
-                        val active = aId != null && activeAlerts.any { it.id == aId }
-                        EmptyStateView(onModifySearch = { isSearchExpanded = true }, alertContent = if (canAlert && (active || availabilityCheckState !is RouteAvailabilityCheckState.Idle)) {{
-                            RouteAlertSection(availabilityCheckState, active, showEmptyHint = true, onEnableAlert = { requestOrEnableAlert(sF!!, sT!!, sDt!!) }, onCancelAlert = { aId?.let { viewModel.removeAlert(it); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } } })
-                        }} else null)
+                        val active = matchedAlert != null
+                        EmptyStateView(
+                            onModifySearch = { isSearchExpanded = true },
+                            showModifyButton = !alertFeatureReady,
+                            alertContent = if (canAlert && (active || availabilityCheckState !is RouteAvailabilityCheckState.Idle)) {{
+                                RouteAlertSection(
+                                    checkState = availabilityCheckState, isAlertActive = active,
+                                    isAlertAvailable = matchedAlert?.isAvailable == true,
+                                    watchedDateLabel = matchedAlert?.targetDate?.format(alertDateFmt),
+                                    showEmptyHint = true,
+                                    onEnableAlert = { requestOrEnableAlert(sF!!, sT!!, sDt!!) },
+                                    onCancelAlert = { (matchedAlert?.id ?: routeAlertKey)?.let { viewModel.removeAlert(it); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } } }
+                                )
+                            }} else null
+                        )
                     } else {
                         // ──────────────────────────────────────────────────
                         // Client-side Presentation Derivations (UI Layer only)
@@ -355,9 +379,16 @@ fun JourneyResultsScreen(
                 }
 
                 is ResultsState.TimetableUnavailable -> {
-                    val aId = RouteAlert.buildId(state.fromStation, state.toStation, state.requestedDateTime.toLocalDate())
-                    TimetableUnavailableView(state.lastAvailableDate, onModifySearch = { isSearchExpanded = true }) {
-                        RouteAlertSection(availabilityCheckState, activeAlerts.any { it.id == aId }, onEnableAlert = { requestOrEnableAlert(state.fromStation, state.toStation, state.requestedDateTime) }, onCancelAlert = { viewModel.removeAlert(aId); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } })
+                    val rKey = RouteAlert.buildRouteId(state.fromStation, state.toStation)
+                    val active = matchedAlert != null
+                    TimetableUnavailableView(state.lastAvailableDate, onModifySearch = { isSearchExpanded = true }, showModifyButton = !alertFeatureReady) {
+                        RouteAlertSection(
+                            checkState = availabilityCheckState, isAlertActive = active,
+                            isAlertAvailable = matchedAlert?.isAvailable == true,
+                            watchedDateLabel = matchedAlert?.targetDate?.format(alertDateFmt),
+                            onEnableAlert = { requestOrEnableAlert(state.fromStation, state.toStation, state.requestedDateTime) },
+                            onCancelAlert = { viewModel.removeAlert(matchedAlert?.id ?: rKey); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } }
+                        )
                     }
                 }
 

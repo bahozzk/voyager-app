@@ -414,4 +414,11 @@
     <string name="alert_notif_channel_desc">Notifications when train schedules open for dates you watch</string>
     <string name="alert_notif_title">Trains available: %1$s → %2$s</string>
     <string name="alert_notif_body">Schedules for %1$s are now available. Tap to view and add to your trip.</string>
+    <string name="alert_active_route_subtitle">Alert active for this route (%1$s). We\'ll notify you once schedules open.</string>
+    <string name="alert_available_card_title">Trains are now available</string>
+    <string name="alert_available_card_subtitle">Schedules appeared for %1$s. View results or remove this alert.</string>
+    <string name="alerts_sheet_title">Watched routes</string>
+    <string name="alerts_status_available">Available now • %1$s</string>
+    <string name="alerts_status_waiting">Watching • %1$s</string>
+    <string name="alerts_bell_cd">Watched route alerts</string>
 </resources>

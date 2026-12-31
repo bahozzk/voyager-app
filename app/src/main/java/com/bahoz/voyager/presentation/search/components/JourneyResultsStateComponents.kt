@@ -194,7 +194,7 @@ fun ShimmerItineraryCard(
 }
 
 @Composable
-fun EmptyStateView(onModifySearch: () -> Unit, alertContent: (@Composable () -> Unit)? = null) {
+fun EmptyStateView(onModifySearch: () -> Unit, alertContent: (@Composable () -> Unit)? = null, showModifyButton: Boolean = true) {
     val palette = VoyagerTokens.Palette
     Column(
         modifier = Modifier
@@ -238,13 +238,15 @@ fun EmptyStateView(onModifySearch: () -> Unit, alertContent: (@Composable () -> 
         )
 
         if (alertContent != null) { Spacer(Modifier.height(VoyagerTokens.Spacing.lg)); alertContent() }
-        Spacer(Modifier.height(VoyagerTokens.Spacing.md))
-        VoyagerButton(label = stringResource(R.string.results_modify_search), onClick = onModifySearch, variant = VoyagerButtonVariant.COMPACT)
+        if (showModifyButton) {
+            Spacer(Modifier.height(VoyagerTokens.Spacing.md))
+            VoyagerButton(label = stringResource(R.string.results_modify_search), onClick = onModifySearch, variant = VoyagerButtonVariant.COMPACT)
+        }
     }
 }
 
 @Composable
-fun TimetableUnavailableView(lastAvailableDate: LocalDate, onModifySearch: () -> Unit, alertContent: @Composable () -> Unit) {
+fun TimetableUnavailableView(lastAvailableDate: LocalDate, onModifySearch: () -> Unit, showModifyButton: Boolean = true, alertContent: @Composable () -> Unit) {
     val palette = VoyagerTokens.Palette
     val maxStr = remember(lastAvailableDate) { lastAvailableDate.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(VoyagerTokens.Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -257,22 +259,31 @@ fun TimetableUnavailableView(lastAvailableDate: LocalDate, onModifySearch: () ->
         Text(stringResource(R.string.results_timetable_not_published_subtitle, maxStr), style = VoyagerTokens.Type.body, color = palette.text.secondary, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = VoyagerTokens.Spacing.md))
         Spacer(Modifier.height(VoyagerTokens.Spacing.lg))
         alertContent()
-        Spacer(Modifier.height(VoyagerTokens.Spacing.md))
-        VoyagerButton(label = stringResource(R.string.results_modify_search), onClick = onModifySearch, variant = VoyagerButtonVariant.COMPACT)
+        if (showModifyButton) {
+            Spacer(Modifier.height(VoyagerTokens.Spacing.md))
+            VoyagerButton(label = stringResource(R.string.results_modify_search), onClick = onModifySearch, variant = VoyagerButtonVariant.COMPACT)
+        }
     }
 }
 
 @Composable
-fun RouteAlertSection(checkState: RouteAvailabilityCheckState, isAlertActive: Boolean, showEmptyHint: Boolean = false, onEnableAlert: () -> Unit, onCancelAlert: () -> Unit) {
+fun RouteAlertSection(checkState: RouteAvailabilityCheckState, isAlertActive: Boolean, isAlertAvailable: Boolean = false, watchedDateLabel: String? = null, showEmptyHint: Boolean = false, onEnableAlert: () -> Unit, onCancelAlert: () -> Unit) {
     val palette = VoyagerTokens.Palette
     when {
         isAlertActive -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(VoyagerTokens.Radius.lg)).background(palette.brand.c500.copy(alpha = 0.12f)).border(1.dp, palette.brand.c500.copy(alpha = 0.45f), RoundedCornerShape(VoyagerTokens.Radius.lg)).padding(VoyagerTokens.Spacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(VoyagerTokens.Spacing.xs)) {
                 Icon(Icons.Outlined.NotificationsActive, null, tint = palette.brand.c500, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.alert_active_title), style = VoyagerTokens.Type.body.copy(fontWeight = FontWeight.SemiBold), color = palette.text.primary)
+                Text(stringResource(if (isAlertAvailable) R.string.alert_available_card_title else R.string.alert_active_title), style = VoyagerTokens.Type.body.copy(fontWeight = FontWeight.SemiBold), color = palette.text.primary)
             }
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.alert_active_subtitle), style = VoyagerTokens.Type.caption, color = palette.text.secondary, textAlign = TextAlign.Center)
+            Text(
+                text = when {
+                    isAlertAvailable && watchedDateLabel != null -> stringResource(R.string.alert_available_card_subtitle, watchedDateLabel)
+                    watchedDateLabel != null -> stringResource(R.string.alert_active_route_subtitle, watchedDateLabel)
+                    else -> stringResource(R.string.alert_active_subtitle)
+                },
+                style = VoyagerTokens.Type.caption, color = palette.text.secondary, textAlign = TextAlign.Center
+            )
             Spacer(Modifier.height(VoyagerTokens.Spacing.sm))
             OutlinedButton(onClick = onCancelAlert, shape = RoundedCornerShape(VoyagerTokens.Radius.pill)) {
                 Icon(Icons.Outlined.Close, null, Modifier.size(16.dp), tint = palette.text.secondary)

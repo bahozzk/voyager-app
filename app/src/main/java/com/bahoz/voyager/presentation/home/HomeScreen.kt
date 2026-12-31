@@ -115,6 +115,7 @@ import com.bahoz.voyager.core.theme.VoyagerTokens
 import com.bahoz.voyager.core.utils.CityImageProvider
 import com.bahoz.voyager.core.utils.StationNameFormatter
 import com.bahoz.voyager.domain.models.Station
+import com.bahoz.voyager.core.alerts.RouteAlert
 import com.bahoz.voyager.domain.models.TransitMode
 import com.bahoz.voyager.presentation.components.AerodynamicCardShape
 import com.bahoz.voyager.presentation.components.BadgeTone
@@ -151,6 +152,7 @@ fun HomeScreen(
     val fromSuggestions by viewModel.fromSuggestions.collectAsStateWithLifecycle()
     val toSuggestions by viewModel.toSuggestions.collectAsStateWithLifecycle()
     val resultsState by viewModel.resultsState.collectAsStateWithLifecycle()
+    val activeAlerts by viewModel.activeAlerts.collectAsStateWithLifecycle()
 
     HomeScreenContent(
         searchState = searchState,
@@ -171,6 +173,9 @@ fun HomeScreen(
         onSwapStations = {
             viewModel.swapStations()
         },
+        activeAlerts = activeAlerts,
+        onOpenAlert = { viewModel.openAlertSearch(it); onNavigateToResults() },
+        onRemoveAlert = viewModel::removeAlert,
         contentPadding = contentPadding
     )
 }
@@ -191,6 +196,9 @@ fun HomeScreenContent(
     onDateTimeChanged: (LocalDateTime) -> Unit,
     onPlanJourney: () -> Unit,
     onSwapStations: () -> Unit,
+    activeAlerts: List<RouteAlert> = emptyList(),
+    onOpenAlert: (RouteAlert) -> Unit = {},
+    onRemoveAlert: (String) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp),
     modifier: Modifier = Modifier
 ) {
@@ -209,6 +217,7 @@ fun HomeScreenContent(
 
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showAlertsSheet by remember { mutableStateOf(false) }
     val savedRoutes = remember { mutableStateListOf<String>() }
     var selectedCategoryIndex by remember { mutableIntStateOf(0) }
 
@@ -326,7 +335,11 @@ fun HomeScreenContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.sm))
+                if (activeAlerts.isNotEmpty()) {
+                    RouteAlertsBellRow(alerts = activeAlerts, onClick = { showAlertsSheet = true })
+                } else {
+                    Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.sm))
+                }
 
                 // 3. Compact Date & Time Pod Row (Single 48dp split row)
                 TicketVoucherPodRow(
@@ -502,6 +515,9 @@ fun HomeScreenContent(
             },
             onDismissRequest = { showTimePicker = false }
         )
+    }
+    if (showAlertsSheet && activeAlerts.isNotEmpty()) {
+        RouteAlertsBottomSheet(alerts = activeAlerts, onOpenAlert = { showAlertsSheet = false; onOpenAlert(it) }, onRemoveAlert = onRemoveAlert, onDismiss = { showAlertsSheet = false })
     }
 }
 
