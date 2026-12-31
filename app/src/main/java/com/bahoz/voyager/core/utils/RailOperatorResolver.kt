@@ -15,7 +15,6 @@ object RailOperatorResolver {
     private val SNCF = RailOperatorBrand("sncf", "SNCF", "logo_sncf.svg", Color(0xFFC6005F), Color.White)
     private val OUIGO = RailOperatorBrand("ouigo", "OUIGO", "logo_ouigo.svg", Color(0xFF0095D9), Color.White)
     private val LYRIA = RailOperatorBrand("lyria", "LYRIA", "logo_lyria.svg", Color(0xFF002B5C), Color.White)
-    private val ZOU = RailOperatorBrand("zou", "ZOU!", "logo_zou.svg", Color(0xFF0055A4), Color.White)
     private val TRANSDEV = RailOperatorBrand("transdev", "TD", "logo_transdev.svg", Color(0xFFE30613), Color.White)
     private val DB = RailOperatorBrand("db", "DB", "logo_db.svg", Color(0xFFEC0016), Color.White)
     private val FLIX = RailOperatorBrand("flix", "FLIX", "logo_flix.svg", Color(0xFF73D700), Color(0xFF0E2912))
@@ -201,7 +200,7 @@ object RailOperatorResolver {
             "transferoviar" in a -> return TFC
             "ferotrafic" in a -> return FEROTRAFIC
             "transdev" in a -> return TRANSDEV
-            a.startsWith("zou") -> return ZOU
+            a.startsWith("zou") -> return SNCF
             "leo express" in a -> return LEO
             "polregio" in a -> return POLREGIO
             "koleje śląskie" in a || "koleje slaskie" in a -> return KOLEJE_SLASKIE
