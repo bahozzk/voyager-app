@@ -394,4 +394,20 @@
     <string name="offline_cache_cleared">Cache geleert</string>
     <string name="pass_status_header">PASS-STATUS</string>
     <string name="pass_status_active">Aktiv • Gültig in 33 Ländern</string>
+    <string name="results_timetable_not_published_title">Fahrplan noch nicht veröffentlicht</string>
+    <string name="results_timetable_not_published_subtitle">Fahrpläne sind derzeit bis %1$s verfügbar. Dieses Datum ist noch nicht freigegeben.</string>
+    <string name="results_empty_with_alert_hint">Auf dieser Strecke fahren Züge an nahen Tagen. Wir informieren dich, sobald dieses Datum verfügbar ist.</string>
+    <string name="alert_checking_route">Prüfe nahe Tage auf aktive Verbindungen…</string>
+    <string name="alert_notify_button">Benachrichtigen, wenn verfügbar</string>
+    <string name="alert_active_title">Benachrichtigung aktiv</string>
+    <string name="alert_active_subtitle">Wir prüfen regelmäßig und melden uns, sobald Züge für dieses Datum erscheinen.</string>
+    <string name="alert_cancel_button">Benachrichtigung entfernen</string>
+    <string name="alert_permission_denied_message">Aktiviere Benachrichtigungen für Fahrplan-Hinweise.</string>
+    <string name="alert_open_settings">Einstellungen</string>
+    <string name="alert_enabled_snackbar">Hinweis für %1$s aktiviert</string>
+    <string name="alert_cancelled_snackbar">Hinweis entfernt</string>
+    <string name="alert_notif_channel_name">Fahrplan-Hinweise</string>
+    <string name="alert_notif_channel_desc">Benachrichtigungen, sobald Zugfahrpläne für deine gespeicherten Daten verfügbar sind</string>
+    <string name="alert_notif_title">Züge verfügbar: %1$s → %2$s</string>
+    <string name="alert_notif_body">Fahrpläne für %1$s sind jetzt verfügbar. Tippe zum Ansehen und Hinzufügen.</string>
 </resources>

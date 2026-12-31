@@ -31,6 +31,8 @@ import com.bahoz.voyager.core.theme.VoyagerTheme
 import com.bahoz.voyager.domain.models.AppTheme
 import com.bahoz.voyager.domain.models.UserSettings
 import com.bahoz.voyager.domain.repository.SettingsRepository
+import com.bahoz.voyager.core.alerts.RouteAlertNotificationHelper
+import com.bahoz.voyager.core.alerts.RouteAlertRepository
 import com.bahoz.voyager.core.update.AppUpdateManager
 import com.bahoz.voyager.core.update.UpdateOneShotEvent
 import com.bahoz.voyager.presentation.MainScreen
@@ -56,9 +58,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var updateManager: AppUpdateManager
+    @Inject
+    lateinit var routeAlertRepository: RouteAlertRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) handleRouteAlertIntent(intent)
         enableEdgeToEdge()
         setContent {
             val userSettings by settingsRepository.userSettings.collectAsState(initial = UserSettings())
@@ -127,4 +132,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handleRouteAlertIntent(intent) }
+    private fun handleRouteAlertIntent(intent: Intent?) { RouteAlertNotificationHelper.extractAlertFromIntent(intent)?.let { routeAlertRepository.emitOpenAlert(it); intent?.removeExtra(RouteAlertNotificationHelper.EXTRA_ALERT_ID) } }
 }

@@ -394,4 +394,20 @@
     <string name="offline_cache_cleared">Cache effacé</string>
     <string name="pass_status_header">STATUT DU PASS</string>
     <string name="pass_status_active">Actif • Valable dans 33 pays</string>
+    <string name="results_timetable_not_published_title">Horaires pas encore publiés</string>
+    <string name="results_timetable_not_published_subtitle">Les horaires sont actuellement disponibles jusqu\'au %1$s. Cette date n\'est pas encore ouverte.</string>
+    <string name="results_empty_with_alert_hint">Des trains circulent sur ce trajet à des dates proches. Recevez une alerte dès que cette date sera disponible.</string>
+    <string name="alert_checking_route">Vérification de la ligne sur les jours proches…</string>
+    <string name="alert_notify_button">Me prévenir dès que disponible</string>
+    <string name="alert_active_title">Alerte activée</string>
+    <string name="alert_active_subtitle">Nous vérifions régulièrement et vous préviendrons dès que des trains apparaîtront pour cette date.</string>
+    <string name="alert_cancel_button">Supprimer l\'alerte</string>
+    <string name="alert_permission_denied_message">Activez les notifications pour recevoir les alertes d\'horaires.</string>
+    <string name="alert_open_settings">Paramètres</string>
+    <string name="alert_enabled_snackbar">Alerte activée pour le %1$s</string>
+    <string name="alert_cancelled_snackbar">Alerte supprimée</string>
+    <string name="alert_notif_channel_name">Alertes horaires</string>
+    <string name="alert_notif_channel_desc">Notifications lorsque les horaires de train sont publiés pour vos dates suivies</string>
+    <string name="alert_notif_title">Trains disponibles : %1$s → %2$s</string>
+    <string name="alert_notif_body">Les horaires du %1$s sont disponibles. Touchez pour voir et ajouter à votre voyage.</string>
 </resources>

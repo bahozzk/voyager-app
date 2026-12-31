@@ -26,6 +26,8 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import android.util.Log
+import com.bahoz.voyager.core.alerts.TimetableWindowExceededException
+import retrofit2.HttpException
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -498,6 +500,7 @@ class JourneyRepositoryImpl @Inject constructor(
                             val queryDateTime = if (fromIsMeta) dateTime.minusMinutes(25) else dateTime
                             val formattedTime = "${queryDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
                             var usedMorningFallback = false
+                            var windowExceeded: TimetableWindowExceededException? = null
 
                             val planFrom = if ((fromStationId.startsWith("curated", ignoreCase = true) || fromStationId.contains("_")) && fromLat != null && fromLon != null && fromLat != 0.0) {
                                 "$fromLat,$fromLon"
@@ -519,55 +522,30 @@ class JourneyRepositoryImpl @Inject constructor(
                                 toStationId
                             }
 
-                            var response = runCatching {
-                                api.plan(
-                                    from = planFrom,
-                                    to = planTo,
-                                    time = formattedTime,
-                                    transitModes = "RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,REGIONAL_RAIL,SUBURBAN"
-                                )
-                            }.getOrNull()
-
-                            // Fallback to coordinates if station ID fails or returns 0 itineraries
+                            val (firstResp, firstErr) = planMotisSafe(planFrom, planTo, formattedTime, dateTime.toLocalDate())
+                            var response = firstResp
+                            if (firstErr != null) windowExceeded = firstErr
                             val coordFrom = if (fromLat != null && fromLon != null && fromLat != 0.0) "$fromLat,$fromLon" else null
                             val coordTo = if (toLat != null && toLon != null && toLat != 0.0) "$toLat,$toLon" else null
-
-                            if ((response == null || response.itineraries.isEmpty()) && coordFrom != null && coordTo != null && (planFrom != coordFrom || planTo != coordTo)) {
+                            if (windowExceeded == null && (response == null || response.itineraries.isEmpty()) && coordFrom != null && coordTo != null && (planFrom != coordFrom || planTo != coordTo)) {
                                 Log.d("VoyagerPlan", "Falling back to coordinate-based route planning: $coordFrom -> $coordTo")
-                                response = runCatching {
-                                    api.plan(
-                                        from = coordFrom,
-                                        to = coordTo,
-                                        time = formattedTime,
-                                        transitModes = "RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,REGIONAL_RAIL,SUBURBAN"
-                                    )
-                                }.getOrNull() ?: response
+                                val (cResp, cErr) = planMotisSafe(coordFrom, coordTo, formattedTime, dateTime.toLocalDate())
+                                if (cErr != null) windowExceeded = cErr
+                                response = cResp ?: response
                             }
-
-                            // Fallback to morning departure (08:00) if search returns 0 results for late-night or early morning
-                            if ((response == null || response.itineraries.isEmpty()) && (dateTime.hour >= 20 || dateTime.hour < 6)) {
-                                val morningTime = if (dateTime.hour >= 20) {
-                                    dateTime.plusDays(1).withHour(8).withMinute(0).withSecond(0)
-                                } else {
-                                    dateTime.withHour(8).withMinute(0).withSecond(0)
-                                }
+                            if (windowExceeded == null && (response == null || response.itineraries.isEmpty()) && (dateTime.hour >= 20 || dateTime.hour < 6)) {
+                                val morningTime = if (dateTime.hour >= 20) dateTime.plusDays(1).withHour(8).withMinute(0).withSecond(0) else dateTime.withHour(8).withMinute(0).withSecond(0)
                                 usedMorningFallback = true
                                 val morningQuery = if (fromIsMeta) morningTime.minusMinutes(25) else morningTime
                                 val formattedMorning = "${morningQuery.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
                                 val actualFrom = coordFrom ?: planFrom
                                 val actualTo = coordTo ?: planTo
                                 Log.d("VoyagerPlan", "Late-night schedule empty, querying morning departure at $formattedMorning: $actualFrom -> $actualTo")
-                                response = runCatching {
-                                    api.plan(
-                                        from = actualFrom,
-                                        to = actualTo,
-                                        time = formattedMorning,
-                                        transitModes = "RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,REGIONAL_RAIL,SUBURBAN"
-                                    )
-                                }.getOrNull() ?: response
+                                val (mResp, mErr) = planMotisSafe(actualFrom, actualTo, formattedMorning, morningTime.toLocalDate())
+                                if (mErr != null && mResp == null) windowExceeded = mErr
+                                response = mResp ?: response
                             }
-
-                            if (response == null) return@runCatching emptyList<Journey>()
+                            if (response == null) return@runCatching Pair(emptyList<Journey>(), windowExceeded)
 
                             val rawFromName = response.from.name
                             val rawToName = response.to.name
@@ -623,10 +601,11 @@ class JourneyRepositoryImpl @Inject constructor(
                             } else {
                                 mapped
                             }
-                            timeFiltered.map { it.second }.distinctBy { j ->
+                            val items = timeFiltered.map { it.second }.distinctBy { j ->
                                 Triple(j.legs.firstOrNull()?.from.orEmpty(), j.legs.lastOrNull()?.to.orEmpty(), "${j.departureTime}-${j.arrivalTime}")
                             }
-                        }.getOrDefault(emptyList())
+                            Pair(items, windowExceeded)
+                        }.getOrElse { e -> if (e is CancellationException) throw e; Pair(emptyList(), null) }
                     }
 
                     val regioDeferred = async {
@@ -679,15 +658,12 @@ class JourneyRepositoryImpl @Inject constructor(
                         }.getOrDefault(emptyList())
                     }
 
-                    val motisTrips = motisDeferred.await()
+                    val (motisTrips, windowExceeded) = motisDeferred.await()
                     val regioTrips = regioDeferred.await()
-
-                    val filteredRegioTrips = regioTrips.filter { trip ->
-                        matchesRequestedRoute(trip, fromStationName, toStationName)
-                    }
-
+                    val filteredRegioTrips = regioTrips.filter { matchesRequestedRoute(it, fromStationName, toStationName) }
                     val combined = (motisTrips + filteredRegioTrips).sortedBy { it.departureTime }
-                    emit(Result.success(combined))
+                    if (combined.isEmpty() && windowExceeded != null) emit(Result.failure(windowExceeded))
+                    else emit(Result.success(combined))
                 }
             }
         } catch (e: CancellationException) {
@@ -695,5 +671,16 @@ class JourneyRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             emit(Result.failure(e))
         }
+    }
+
+    private suspend fun planMotisSafe(from: String, to: String, time: String, reqDate: java.time.LocalDate): Pair<PlanResponseDto?, TimetableWindowExceededException?> = try {
+        Pair(api.plan(from = from, to = to, time = time, transitModes = "RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,REGIONAL_RAIL,SUBURBAN"), null)
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (he: HttpException) {
+        val body = runCatching { he.response()?.errorBody()?.string().orEmpty() }.getOrDefault("")
+        Pair(null, TimetableWindowExceededException.fromErrorBody(body, reqDate))
+    } catch (_: Exception) {
+        Pair(null, null)
     }
 }

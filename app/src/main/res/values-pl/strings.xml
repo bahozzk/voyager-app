@@ -394,4 +394,20 @@
     <string name="offline_cache_cleared">Pamięć podręczna wyczyszczona</string>
     <string name="pass_status_header">STATUS BILETU</string>
     <string name="pass_status_active">Aktywny • Ważny w 33 krajach</string>
+    <string name="results_timetable_not_published_title">Rozkład nie jest jeszcze dostępny</string>
+    <string name="results_timetable_not_published_subtitle">Rozkłady są obecnie załadowane do %1$s. Ta data nie została jeszcze opublikowana.</string>
+    <string name="results_empty_with_alert_hint">Na tej trasie kursują pociągi w pobliskich dniach. Możemy powiadomić Cię, gdy ta data będzie dostępna.</string>
+    <string name="alert_checking_route">Sprawdzanie połączeń w najbliższych dniach…</string>
+    <string name="alert_notify_button">Powiadom mnie, gdy będą dostępne</string>
+    <string name="alert_active_title">Powiadomienie aktywne</string>
+    <string name="alert_active_subtitle">Będziemy okresowo sprawdzać i damy znać, gdy pojawią się pociągi na ten dzień.</string>
+    <string name="alert_cancel_button">Usuń powiadomienie</string>
+    <string name="alert_permission_denied_message">Włącz powiadomienia, aby otrzymywać alerty o rozkładzie.</string>
+    <string name="alert_open_settings">Ustawienia</string>
+    <string name="alert_enabled_snackbar">Alert włączony na %1$s</string>
+    <string name="alert_cancelled_snackbar">Alert usunięty</string>
+    <string name="alert_notif_channel_name">Alerty rozkładu</string>
+    <string name="alert_notif_channel_desc">Powiadomienia o pojawieniu się rozkładów jazdy dla obserwowanych dat</string>
+    <string name="alert_notif_title">Dostępne pociągi: %1$s → %2$s</string>
+    <string name="alert_notif_body">Rozkład na %1$s jest już dostępny. Dotknij, aby zobaczyć i dodać do podróży.</string>
 </resources>

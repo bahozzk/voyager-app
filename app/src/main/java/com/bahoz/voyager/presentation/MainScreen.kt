@@ -15,7 +15,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bahoz.voyager.presentation.search.JourneyViewModel
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -98,6 +104,18 @@ private fun AuthenticatedAppScaffold(
 ) {
     val backStack = rememberNavBackStack(Route.Home)
     val currentRoute = backStack.lastOrNull() as? Route
+    val hostCtx = LocalContext.current
+    val hostAct = remember(hostCtx) { var c = hostCtx; while (c is ContextWrapper) { if (c is ComponentActivity) break; c = c.baseContext }; c as ComponentActivity }
+    val jvm: JourneyViewModel = hiltViewModel(hostAct)
+    val pendingOpenAlert by jvm.pendingOpenAlert.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingOpenAlert) {
+        val alert = pendingOpenAlert ?: return@LaunchedEffect
+        jvm.openAlertSearch(alert)
+        if (backStack.firstOrNull() != Route.Home) { backStack.clear(); backStack.add(Route.Home) }
+        while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        backStack.add(Route.Results)
+        jvm.consumePendingOpenAlert()
+    }
     val palette = VoyagerTokens.Palette
 
     val showNavigation = currentRoute is Route.Home || currentRoute is Route.Planner || currentRoute is Route.Profile

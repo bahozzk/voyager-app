@@ -22,6 +22,9 @@ import com.bahoz.voyager.data.remote.dto.FlixItineraryItemDto
 import com.bahoz.voyager.domain.models.IntermediateStop
 import com.bahoz.voyager.domain.models.Leg
 import com.bahoz.voyager.domain.models.TransitMode
+import com.bahoz.voyager.core.alerts.*
+import kotlinx.coroutines.Job
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -32,7 +35,10 @@ class JourneyViewModel @Inject constructor(
     private val getStationsUseCase: GetStationsUseCase,
     private val getJourneyPlanUseCase: GetJourneyPlanUseCase,
     private val flixbusApi: FlixbusApiService,
-    private val osrmApi: OsrmApiService
+    private val osrmApi: OsrmApiService,
+    private val routeAlertChecker: RouteAlertChecker,
+    private val routeAlertRepository: RouteAlertRepository,
+    private val routeAlertScheduler: RouteAlertScheduler
 ) : ViewModel() {
 
     private val _searchState = MutableStateFlow(SearchState())
@@ -40,6 +46,12 @@ class JourneyViewModel @Inject constructor(
 
     private val _resultsState = MutableStateFlow<ResultsState>(ResultsState.Idle)
     val resultsState = _resultsState.asStateFlow()
+    private val _availabilityCheckState = MutableStateFlow<RouteAvailabilityCheckState>(RouteAvailabilityCheckState.Idle)
+    val availabilityCheckState = _availabilityCheckState.asStateFlow()
+    val activeAlerts: StateFlow<List<RouteAlert>> = routeAlertRepository.alerts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pendingOpenAlert: StateFlow<RouteAlert?> = routeAlertRepository.pendingOpenAlert
+    private var searchJob: Job? = null
+    private var availabilityCheckJob: Job? = null
 
     private val _selectedItinerary = MutableStateFlow<Journey?>(null)
     val selectedItinerary = _selectedItinerary.asStateFlow()
@@ -320,29 +332,59 @@ class JourneyViewModel @Inject constructor(
         val state = _searchState.value
         val fromStation = state.fromStation ?: return
         val toStation = state.toStation ?: return
-
-        viewModelScope.launch {
+        searchJob?.cancel(); availabilityCheckJob?.cancel()
+        _availabilityCheckState.value = RouteAvailabilityCheckState.Idle
+        searchJob = viewModelScope.launch {
             _resultsState.value = ResultsState.Loading
             getJourneyPlanUseCase(
-                fromStationId = fromStation.id,
-                toStationId = toStation.id,
-                dateTime = state.departureDateTime,
-                transitMode = state.transitMode,
-                fromStationName = fromStation.name,
-                toStationName = toStation.name,
-                fromLat = fromStation.latitude,
-                fromLon = fromStation.longitude,
-                toLat = toStation.latitude,
-                toLon = toStation.longitude
-            ).collect { result ->
-                result.onSuccess { journeys ->
-                    _resultsState.value = ResultsState.Success(journeys)
-                }.onFailure { error ->
-                    _resultsState.value = ResultsState.Error(error.message ?: "Unknown error")
+                fromStationId = fromStation.id, toStationId = toStation.id, dateTime = state.departureDateTime,
+                transitMode = state.transitMode, fromStationName = fromStation.name, toStationName = toStation.name,
+                fromLat = fromStation.latitude, fromLon = fromStation.longitude, toLat = toStation.latitude, toLon = toStation.longitude
+            ).collect { res ->
+                res.onSuccess { j ->
+                    _resultsState.value = ResultsState.Success(j, fromStation, toStation, state.departureDateTime, state.transitMode)
+                    if (j.isEmpty() && state.transitMode == TransitMode.TRAIN && state.departureDateTime.toLocalDate().isAfter(LocalDate.now())) {
+                        startNearbyCheck(fromStation, toStation, state.departureDateTime, null)
+                    } else _availabilityCheckState.value = RouteAvailabilityCheckState.Idle
+                }.onFailure { e ->
+                    if (e is TimetableWindowExceededException) {
+                        _resultsState.value = ResultsState.TimetableUnavailable(fromStation, toStation, state.departureDateTime, e.lastAvailableDate)
+                        startNearbyCheck(fromStation, toStation, state.departureDateTime, e.lastAvailableDate)
+                    } else _resultsState.value = ResultsState.Error(e.message ?: "Unknown error")
                 }
             }
         }
     }
+
+    private fun startNearbyCheck(from: Station, to: Station, dt: LocalDateTime, maxDate: LocalDate?) {
+        availabilityCheckJob?.cancel()
+        _availabilityCheckState.value = RouteAvailabilityCheckState.Checking
+        availabilityCheckJob = viewModelScope.launch {
+            val ok = routeAlertChecker.hasTrainOnNearbyDates(from.id, from.latitude, from.longitude, to.id, to.latitude, to.longitude, dt.toLocalDate(), maxDate)
+            _availabilityCheckState.value = if (ok) RouteAvailabilityCheckState.Available else RouteAvailabilityCheckState.Unconfirmed
+        }
+    }
+
+    fun enableRouteAlert(from: Station, to: Station, dt: LocalDateTime) {
+        viewModelScope.launch { routeAlertRepository.addAlert(RouteAlert.create(from, to, dt)); routeAlertScheduler.schedulePeriodicCheck() }
+    }
+
+    fun removeAlert(alertId: String) {
+        viewModelScope.launch { if (routeAlertRepository.removeAlert(alertId).isEmpty()) routeAlertScheduler.cancelPeriodicCheck() }
+    }
+
+    fun openAlertSearch(alert: RouteAlert) {
+        val fromSt = Station(id = alert.fromStationId, name = alert.fromStationName, latitude = alert.fromLat, longitude = alert.fromLon)
+        val toSt = Station(id = alert.toStationId, name = alert.toStationName, latitude = alert.toLat, longitude = alert.toLon)
+        val fDisp = StationNameFormatter.format(fromSt.name)
+        val tDisp = StationNameFormatter.format(toSt.name)
+        _fromSuggestions.value = emptyList(); _toSuggestions.value = emptyList()
+        _fromQuery.value = fDisp; _toQuery.value = tDisp
+        _searchState.update { it.copy(fromQuery = fDisp, toQuery = tDisp, fromStation = fromSt, toStation = toSt, transitMode = TransitMode.TRAIN, departureDateTime = alert.openDateTime(), isResolvingStations = false) }
+        planJourney()
+    }
+
+    fun consumePendingOpenAlert() = routeAlertRepository.consumePendingOpenAlert()
 
     private val cityCoordsCache = mutableMapOf<String, Pair<Double, Double>>()
 
@@ -653,6 +695,8 @@ class JourneyViewModel @Inject constructor(
     }
 
     fun clearResults() {
+        searchJob?.cancel(); availabilityCheckJob?.cancel()
+        _availabilityCheckState.value = RouteAvailabilityCheckState.Idle
         _resultsState.value = ResultsState.Idle
         _selectedItinerary.value = null
     }
@@ -671,6 +715,7 @@ data class SearchState(
 sealed interface ResultsState {
     object Idle : ResultsState
     object Loading : ResultsState
-    data class Success(val itineraries: List<Journey>) : ResultsState
+    data class Success(val itineraries: List<Journey>, val searchedFrom: Station? = null, val searchedTo: Station? = null, val searchedDateTime: LocalDateTime? = null, val searchedMode: TransitMode = TransitMode.TRAIN) : ResultsState
+    data class TimetableUnavailable(val fromStation: Station, val toStation: Station, val requestedDateTime: LocalDateTime, val lastAvailableDate: LocalDate) : ResultsState
     data class Error(val message: String) : ResultsState
 }

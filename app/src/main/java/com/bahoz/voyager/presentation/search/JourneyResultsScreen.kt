@@ -57,7 +57,22 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.bahoz.voyager.core.alerts.RouteAlert
+import com.bahoz.voyager.core.alerts.RouteAvailabilityCheckState
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.bahoz.voyager.presentation.components.VoyagerDatePickerDialog
@@ -115,6 +130,30 @@ fun JourneyResultsScreen(
 ) {
     val resultsState by viewModel.resultsState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+    val availabilityCheckState by viewModel.availabilityCheckState.collectAsStateWithLifecycle()
+    val activeAlerts by viewModel.activeAlerts.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var pendingAlertPayload by remember { mutableStateOf<Triple<Station, Station, LocalDateTime>?>(null) }
+    val alertDateFmt = remember { DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val pend = pendingAlertPayload; pendingAlertPayload = null
+        if (granted && pend != null) {
+            viewModel.enableRouteAlert(pend.first, pend.second, pend.third)
+            scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_enabled_snackbar, pend.third.toLocalDate().format(alertDateFmt))) }
+        } else if (!granted) scope.launch {
+            if (snackbarHostState.showSnackbar(context.getString(R.string.alert_permission_denied_message), context.getString(R.string.alert_open_settings), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
+            }
+        }
+    }
+    fun requestOrEnableAlert(f: Station, t: Station, dt: LocalDateTime) {
+        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            viewModel.enableRouteAlert(f, t, dt)
+            scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_enabled_snackbar, dt.toLocalDate().format(alertDateFmt))) }
+        } else { pendingAlertPayload = Triple(f, t, dt); notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    }
     val fromSuggestions by viewModel.fromSuggestions.collectAsStateWithLifecycle()
     val toSuggestions by viewModel.toSuggestions.collectAsStateWithLifecycle()
     val palette = VoyagerTokens.Palette
@@ -137,12 +176,14 @@ fun JourneyResultsScreen(
 
     // Auto-expand search modify header when search yields no itineraries
     LaunchedEffect(resultsState) {
-        if (resultsState is ResultsState.Success && (resultsState as ResultsState.Success).itineraries.isEmpty()) {
+        val s = resultsState
+        if (s is ResultsState.Success && s.itineraries.isEmpty() && !(s.searchedMode == TransitMode.TRAIN && s.searchedDateTime?.toLocalDate()?.isAfter(LocalDate.now()) == true)) {
             isSearchExpanded = true
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             JourneyResultsMergedHeader(
                 originCity = originCity,
@@ -213,7 +254,13 @@ fun JourneyResultsScreen(
 
                 is ResultsState.Success -> {
                     if (state.itineraries.isEmpty()) {
-                        EmptyStateView(onModifySearch = { isSearchExpanded = true })
+                        val sF = state.searchedFrom; val sT = state.searchedTo; val sDt = state.searchedDateTime
+                        val canAlert = state.searchedMode == TransitMode.TRAIN && sF != null && sT != null && sDt != null && sDt.toLocalDate().isAfter(LocalDate.now())
+                        val aId = if (canAlert) RouteAlert.buildId(sF!!, sT!!, sDt!!.toLocalDate()) else null
+                        val active = aId != null && activeAlerts.any { it.id == aId }
+                        EmptyStateView(onModifySearch = { isSearchExpanded = true }, alertContent = if (canAlert && (active || availabilityCheckState !is RouteAvailabilityCheckState.Idle)) {{
+                            RouteAlertSection(availabilityCheckState, active, showEmptyHint = true, onEnableAlert = { requestOrEnableAlert(sF!!, sT!!, sDt!!) }, onCancelAlert = { aId?.let { viewModel.removeAlert(it); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } } })
+                        }} else null)
                     } else {
                         // ──────────────────────────────────────────────────
                         // Client-side Presentation Derivations (UI Layer only)
@@ -304,6 +351,13 @@ fun JourneyResultsScreen(
                                 Spacer(modifier = Modifier.height(VoyagerTokens.Spacing.xl))
                             }
                         }
+                    }
+                }
+
+                is ResultsState.TimetableUnavailable -> {
+                    val aId = RouteAlert.buildId(state.fromStation, state.toStation, state.requestedDateTime.toLocalDate())
+                    TimetableUnavailableView(state.lastAvailableDate, onModifySearch = { isSearchExpanded = true }) {
+                        RouteAlertSection(availabilityCheckState, activeAlerts.any { it.id == aId }, onEnableAlert = { requestOrEnableAlert(state.fromStation, state.toStation, state.requestedDateTime) }, onCancelAlert = { viewModel.removeAlert(aId); scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.alert_cancelled_snackbar)) } })
                     }
                 }
 

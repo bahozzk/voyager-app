@@ -398,4 +398,20 @@
     <string name="offline_cache_cleared">Cache Cleared</string>
     <string name="pass_status_header">PASS STATUS</string>
     <string name="pass_status_active">Active • Valid in 33 Countries</string>
+    <string name="results_timetable_not_published_title">Timetable not published yet</string>
+    <string name="results_timetable_not_published_subtitle">Schedules are currently loaded through %1$s. This date hasn\'t been released yet.</string>
+    <string name="results_empty_with_alert_hint">Trains run on this route on nearby dates. We can notify you once this date appears.</string>
+    <string name="alert_checking_route">Checking nearby days for active trains…</string>
+    <string name="alert_notify_button">Notify me when available</string>
+    <string name="alert_active_title">Availability alert active</string>
+    <string name="alert_active_subtitle">We\'ll check periodically and notify you when trains appear for this date.</string>
+    <string name="alert_cancel_button">Remove alert</string>
+    <string name="alert_permission_denied_message">Enable notifications to receive timetable availability alerts.</string>
+    <string name="alert_open_settings">Settings</string>
+    <string name="alert_enabled_snackbar">Alert enabled for %1$s</string>
+    <string name="alert_cancelled_snackbar">Alert removed</string>
+    <string name="alert_notif_channel_name">Timetable alerts</string>
+    <string name="alert_notif_channel_desc">Notifications when train schedules open for dates you watch</string>
+    <string name="alert_notif_title">Trains available: %1$s → %2$s</string>
+    <string name="alert_notif_body">Schedules for %1$s are now available. Tap to view and add to your trip.</string>
 </resources>

@@ -394,4 +394,20 @@
     <string name="offline_cache_cleared">Cache gewist</string>
     <string name="pass_status_header">PASSTATUS</string>
     <string name="pass_status_active">Actief • Geldig in 33 landen</string>
+    <string name="results_timetable_not_published_title">Dienstregeling nog niet gepubliceerd</string>
+    <string name="results_timetable_not_published_subtitle">Dienstregelingen zijn geladen tot %1$s. Deze datum is nog niet beschikbaar.</string>
+    <string name="results_empty_with_alert_hint">Er rijden treinen op deze route op nabije datums. We geven je een melding zodra deze datum beschikbaar is.</string>
+    <string name="alert_checking_route">Controleren van nabije dagen op treinen…</string>
+    <string name="alert_notify_button">Waarschuw mij zodra beschikbaar</string>
+    <string name="alert_active_title">Melding actief</string>
+    <string name="alert_active_subtitle">We controleren regelmatig en melden je zodra er treinen voor deze datum verschijnen.</string>
+    <string name="alert_cancel_button">Melding verwijderen</string>
+    <string name="alert_permission_denied_message">Schakel meldingen in om dienstregeling-alerts te ontvangen.</string>
+    <string name="alert_open_settings">Instellingen</string>
+    <string name="alert_enabled_snackbar">Melding ingesteld voor %1$s</string>
+    <string name="alert_cancelled_snackbar">Melding verwijderd</string>
+    <string name="alert_notif_channel_name">Dienstregelingmeldingen</string>
+    <string name="alert_notif_channel_desc">Meldingen wanneer treinschema\'s openen voor gevolgde datums</string>
+    <string name="alert_notif_title">Treinen beschikbaar: %1$s → %2$s</string>
+    <string name="alert_notif_body">Dienstregelingen voor %1$s zijn beschikbaar. Tik om te bekijken en toe te voegen.</string>
 </resources>
