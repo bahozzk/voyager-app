@@ -93,6 +93,7 @@ object RailOperatorResolver {
     private val FLYTOGET = RailOperatorBrand("flytoget", "FLY", "logo_flytoget.svg", Color(0xFFEC6608), Color.White)
     private val DSB = RailOperatorBrand("dsb", "DSB", "logo_dsb.svg", Color(0xFFC8102E), Color.White)
     private val VR = RailOperatorBrand("vr", "VR", "logo_vr.svg", Color(0xFF009B48), Color.White)
+    private val LTG_LINK = RailOperatorBrand("ltg_link", "LTG", "logo_ltg_link.svg", Color(0xFFE30613), Color.White)
     private val ELRON = RailOperatorBrand("elron", "ELR", "logo_elron.svg", Color(0xFFF36F21), Color.White)
     private val BLABLACAR = RailOperatorBrand("blablacar", "BBC", "logo_blablacar_bus.svg", Color(0xFF00AFF5), Color.White)
     private val ITABUS = RailOperatorBrand("itabus", "ITA", null, Color(0xFF0055B8), Color.White)
@@ -240,6 +241,8 @@ object RailOperatorResolver {
             SJ_REGEX.containsMatchIn(a) -> return SJ
             VY_REGEX.containsMatchIn(a) || "entur" in a -> return VY
             VR_REGEX.containsMatchIn(a) -> return VR
+            "norrtåg" in a || "norrtag" in a -> return VR
+            "ltg link" in a || "ltg-link" in a || "lietuvos geležinkeliai" in a -> return LTG_LINK
         }
 
         if (l.isNotEmpty()) when {
