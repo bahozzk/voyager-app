@@ -1,0 +1,27 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20010904//EN"
+ "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
+ width="1920.000000pt" height="1700.000000pt" viewBox="0 0 1920.000000 1700.000000"
+ preserveAspectRatio="xMidYMid meet">
+
+  <!-- Şeffaf Arka Plan -->
+  <rect width="1920" height="1700" fill="none" />
+
+  <!-- Kırmızı Alanlar (Sol Elmas Parçası ve Ortadaki F Harfi) -->
+  <g fill="#E30613" stroke="none">
+    <!-- Sol Üçgen/Elmas Parçası -->
+    <polygon points="355,580 578,580 355,1095 168,850" />
+    <!-- F Harfi -->
+    <polygon points="942,580 1538,580 1635,745 1030,745 990,835 1690,835 1752,940 1715,1005 915,1005 685,1525 538,1525" />
+  </g>
+
+  <!-- Gri Alanlar (Üstteki T ve Alttaki C Harfi) -->
+  <g fill="#B3B3B3" stroke="none">
+    <!-- T Harfi -->
+    <polygon points="535,175 1385,175 1485,345 975,345 505,1425 445,1425 385,1285 755,445 380,445" />
+    <!-- C Harfi -->
+    <polygon points="995,1120 1648,1120 1575,1245 1130,1245 1065,1395 1490,1395 1415,1525 815,1525" />
+  </g>
+
+</svg>
