@@ -496,9 +496,10 @@ class JourneyRepositoryImpl @Inject constructor(
                         runCatching {
                             val fromIsMeta = trainlineStationRepo.isRootMetaStation(fromStationId)
                             val toIsMeta = trainlineStationRepo.isRootMetaStation(toStationId)
-                            val requestedInstant = dateTime.atOffset(java.time.ZoneOffset.UTC)
-                            val queryDateTime = if (fromIsMeta) dateTime.minusMinutes(25) else dateTime
-                            val formattedTime = "${queryDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+                            val cleanDateTime = dateTime.withSecond(0).withNano(0)
+                            val requestedInstant = cleanDateTime.atOffset(java.time.ZoneOffset.UTC)
+                            val queryDateTime = if (fromIsMeta) cleanDateTime.minusMinutes(25) else cleanDateTime
+                            val formattedTime = "${queryDateTime.withSecond(0).withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
                             var usedMorningFallback = false
                             var windowExceeded: TimetableWindowExceededException? = null
 
@@ -535,10 +536,10 @@ class JourneyRepositoryImpl @Inject constructor(
                                 response = cResp ?: response
                             }
                             if (windowExceeded == null && (response == null || response.itineraries.isEmpty()) && (dateTime.hour >= 20 || dateTime.hour < 6)) {
-                                val morningTime = if (dateTime.hour >= 20) dateTime.plusDays(1).withHour(8).withMinute(0).withSecond(0) else dateTime.withHour(8).withMinute(0).withSecond(0)
+                                val morningTime = if (cleanDateTime.hour >= 20) cleanDateTime.plusDays(1).withHour(8).withMinute(0).withSecond(0).withNano(0) else cleanDateTime.withHour(8).withMinute(0).withSecond(0).withNano(0)
                                 usedMorningFallback = true
                                 val morningQuery = if (fromIsMeta) morningTime.minusMinutes(25) else morningTime
-                                val formattedMorning = "${morningQuery.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+                                val formattedMorning = "${morningQuery.withSecond(0).withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
                                 val actualFrom = coordFrom ?: planFrom
                                 val actualTo = coordTo ?: planTo
                                 Log.d("VoyagerPlan", "Late-night schedule empty, querying morning departure at $formattedMorning: $actualFrom -> $actualTo")

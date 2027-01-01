@@ -226,7 +226,7 @@ class JourneyViewModel @Inject constructor(
         _fromQuery.value = fromDisplayName
         _toQuery.value = toDisplayName
 
-        val now = LocalDateTime.now()
+        val now = LocalDateTime.now().withSecond(0).withNano(0)
         val sensibleDateTime = if (now.hour >= 21) {
             now.plusDays(1).withHour(8).withMinute(0).withSecond(0)
         } else if (now.hour < 6) {
@@ -325,7 +325,7 @@ class JourneyViewModel @Inject constructor(
     }
 
     fun onDateTimeChanged(dateTime: LocalDateTime) {
-        _searchState.update { it.copy(departureDateTime = dateTime) }
+        _searchState.update { it.copy(departureDateTime = dateTime.withSecond(0).withNano(0)) }
     }
 
     fun planJourney() {
@@ -707,7 +707,7 @@ data class SearchState(
     val toQuery: String = "",
     val fromStation: Station? = null,
     val toStation: Station? = null,
-    val departureDateTime: LocalDateTime = LocalDateTime.now(),
+    val departureDateTime: LocalDateTime = LocalDateTime.now().withSecond(0).withNano(0),
     val transitMode: TransitMode = TransitMode.TRAIN,
     val isResolvingStations: Boolean = false
 )

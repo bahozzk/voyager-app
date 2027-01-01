@@ -54,7 +54,7 @@ class RouteAlertChecker @Inject constructor(
     ): Boolean {
         val isMeta = trainlineStationRepo.isRootMetaStation(fromId)
         val rawDt = LocalDateTime.of(date, time)
-        val qTime = "${(if (isMeta) rawDt.minusMinutes(25) else rawDt).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
+        val qTime = "${(if (isMeta) rawDt.minusMinutes(25) else rawDt).withSecond(0).withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}Z"
         val pFrom = resolvePlace(fromId, fromLat, fromLon)
         val pTo = resolvePlace(toId, toLat, toLon)
         val cFrom = if (fromLat != 0.0 || fromLon != 0.0) "$fromLat,$fromLon" else null
