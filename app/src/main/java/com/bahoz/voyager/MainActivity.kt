@@ -136,3 +136,5 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handleRouteAlertIntent(intent) }
     private fun handleRouteAlertIntent(intent: Intent?) { RouteAlertNotificationHelper.extractAlertFromIntent(intent)?.let { routeAlertRepository.emitOpenAlert(it); intent?.removeExtra(RouteAlertNotificationHelper.EXTRA_ALERT_ID) } }
 }
+
+// CI trigger build (1485227)
