@@ -522,6 +522,7 @@ class JourneyRepositoryImpl @Inject constructor(
                                 toStationId
                             }
 
+                            Log.d("VoyagerPlan", "REQ fromId=$fromStationId ($fromStationName) toId=$toStationId ($toStationName) plan=$planFrom->$planTo meta=$fromIsMeta/$toIsMeta dt=$dateTime qTime=$formattedTime")
                             val (firstResp, firstErr) = planMotisSafe(planFrom, planTo, formattedTime, dateTime.toLocalDate())
                             var response = firstResp
                             if (firstErr != null) windowExceeded = firstErr
@@ -545,7 +546,7 @@ class JourneyRepositoryImpl @Inject constructor(
                                 if (mErr != null && mResp == null) windowExceeded = mErr
                                 response = mResp ?: response
                             }
-                            if (response == null) return@runCatching Pair(emptyList<Journey>(), windowExceeded)
+                            if (response == null) { Log.w("VoyagerPlan", "RESP NULL windowExceeded=$windowExceeded"); return@runCatching Pair(emptyList<Journey>(), windowExceeded) }
 
                             val rawFromName = response.from.name
                             val rawToName = response.to.name
@@ -565,6 +566,7 @@ class JourneyRepositoryImpl @Inject constructor(
                                 StationNameFormatter.format(rawToName)
                             }
 
+                            Log.d("VoyagerPlan", "RAW count=${response.itineraries.size} first=${response.itineraries.firstOrNull()?.startTime} last=${response.itineraries.lastOrNull()?.startTime} morning=$usedMorningFallback")
                             val mapped = response.itineraries.mapNotNull { itineraryDto ->
                                 val trimmed = trimUrbanEdgeLegs(
                                     pairs = itineraryDto.legs.map { it to it.toDomain() },
@@ -604,8 +606,9 @@ class JourneyRepositoryImpl @Inject constructor(
                             val items = timeFiltered.map { it.second }.distinctBy { j ->
                                 Triple(j.legs.firstOrNull()?.from.orEmpty(), j.legs.lastOrNull()?.to.orEmpty(), "${j.departureTime}-${j.arrivalTime}")
                             }
+                            Log.d("VoyagerPlan", "FILTER mapped=${mapped.size} timeFiltered=${timeFiltered.size} items=${items.size} reqInst=$requestedInstant")
                             Pair(items, windowExceeded)
-                        }.getOrElse { e -> if (e is CancellationException) throw e; Pair(emptyList(), null) }
+                        }.getOrElse { e -> if (e is CancellationException) throw e; Log.e("VoyagerPlan", "motisDeferred exception", e); Pair(emptyList(), null) }
                     }
 
                     val regioDeferred = async {
@@ -679,6 +682,7 @@ class JourneyRepositoryImpl @Inject constructor(
         throw ce
     } catch (he: HttpException) {
         val body = runCatching { he.response()?.errorBody()?.string().orEmpty() }.getOrDefault("")
+        Log.e("VoyagerPlan", "HTTP ${he.code()} from=$from to=$to time=$time body=${body.take(200)}")
         Pair(null, TimetableWindowExceededException.fromErrorBody(body, reqDate))
     } catch (e: Exception) {
         Log.e("VoyagerPlan", "planMotisSafe error from=$from to=$to time=$time", e)
