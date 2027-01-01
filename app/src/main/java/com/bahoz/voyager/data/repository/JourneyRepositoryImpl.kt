@@ -502,7 +502,7 @@ class JourneyRepositoryImpl @Inject constructor(
                             var usedMorningFallback = false
                             var windowExceeded: TimetableWindowExceededException? = null
 
-                            val planFrom = if ((fromStationId.startsWith("curated", ignoreCase = true) || fromStationId.contains("_")) && fromLat != null && fromLon != null && fromLat != 0.0) {
+                            val planFrom = if ((fromStationId.startsWith("curated", ignoreCase = true) || fromStationId.contains("_") || fromStationId.all { it.isDigit() }) && fromLat != null && fromLon != null && fromLat != 0.0) {
                                 "$fromLat,$fromLon"
                             } else if (fromStationId.contains(",") && fromStationId.matches(Regex("^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$"))) {
                                 fromStationId
@@ -512,7 +512,7 @@ class JourneyRepositoryImpl @Inject constructor(
                                 fromStationId
                             }
 
-                            val planTo = if ((toStationId.startsWith("curated", ignoreCase = true) || toStationId.contains("_")) && toLat != null && toLon != null && toLat != 0.0) {
+                            val planTo = if ((toStationId.startsWith("curated", ignoreCase = true) || toStationId.contains("_") || toStationId.all { it.isDigit() }) && toLat != null && toLon != null && toLat != 0.0) {
                                 "$toLat,$toLon"
                             } else if (toStationId.contains(",") && toStationId.matches(Regex("^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$"))) {
                                 toStationId
@@ -680,7 +680,8 @@ class JourneyRepositoryImpl @Inject constructor(
     } catch (he: HttpException) {
         val body = runCatching { he.response()?.errorBody()?.string().orEmpty() }.getOrDefault("")
         Pair(null, TimetableWindowExceededException.fromErrorBody(body, reqDate))
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Log.e("VoyagerPlan", "planMotisSafe error from=$from to=$to time=$time", e)
         Pair(null, null)
     }
 }
