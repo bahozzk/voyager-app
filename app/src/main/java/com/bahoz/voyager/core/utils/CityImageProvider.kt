@@ -167,6 +167,8 @@ object CityImageProvider {
 
     private val cache = ConcurrentHashMap<String, String>(curatedCities)
 
+    fun getCachedImage(cityKey: String): String? = cache[cityKey] ?: curatedCities[cityKey]
+
     private val normalizedCuratedMap: Map<String, String> by lazy {
         val map = mutableMapOf<String, String>()
         curatedCities.keys.forEach { city ->

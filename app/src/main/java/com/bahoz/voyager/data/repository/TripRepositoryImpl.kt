@@ -172,6 +172,14 @@ class TripRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun reorderJourneys(tripId: Long, orderedJourneyIds: List<String>) {
+        val byId = tripDao.getTripWithJourneysById(tripId)?.journeys.orEmpty().associateBy { it.id }
+        val base = System.currentTimeMillis() - (orderedJourneyIds.size + 1) * 1000L
+        val updated = orderedJourneyIds.mapIndexedNotNull { idx, id -> byId[id]?.copy(savedAt = base + idx * 1000L) }
+        if (updated.isNotEmpty()) savedJourneyDao.insertJourneys(updated)
+        activeUid?.let { uid -> repositoryScope.launch { pushTripToFirestore(uid, tripId) } }
+    }
+
     override suspend fun sync() {
         val uid = activeUid ?: return
         performCloudSync(uid)

@@ -59,6 +59,10 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
+    fun reorderJourneys(tripId: Long, orderedJourneyIds: List<String>) {
+        viewModelScope.launch { tripRepository.reorderJourneys(tripId, orderedJourneyIds) }
+    }
+
     fun sync() {
         viewModelScope.launch {
             tripRepository.sync()

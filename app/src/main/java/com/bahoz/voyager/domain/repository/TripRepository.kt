@@ -10,5 +10,6 @@ interface TripRepository {
     suspend fun deleteTrip(tripId: Long)
     suspend fun saveJourneyToTrip(tripId: Long, journey: Journey)
     suspend fun removeJourneyFromTrip(journeyId: String)
+    suspend fun reorderJourneys(tripId: Long, orderedJourneyIds: List<String>)
     suspend fun sync()
 }
