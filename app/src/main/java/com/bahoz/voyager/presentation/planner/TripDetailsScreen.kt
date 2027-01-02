@@ -107,7 +107,7 @@ fun TripDetailsScreen(
     Scaffold(
         topBar = {
             Column(Modifier.fillMaxWidth().background(palette.bg.elevated).zIndex(10f)) {
-                VoyagerTopBar(trip.name, "${trip.emoji} ${stringResource(R.string.trip_saved_journey_details_subtitle)}", onNavigateBack)
+                VoyagerTopBar(title = trip.name, subtitle = "${trip.emoji} ${stringResource(R.string.trip_saved_journey_details_subtitle)}", onBack = onNavigateBack)
                 Box(Modifier.fillMaxWidth().padding(horizontal = VoyagerTokens.Spacing.md).padding(bottom = VoyagerTokens.Spacing.sm)) {
                     VoyagerSegmentedToggle(
                         items = listOf(stringResource(R.string.details_list), stringResource(R.string.details_map)),
@@ -123,73 +123,6 @@ fun TripDetailsScreen(
         containerColor = palette.bg.base
     ) { paddingValues ->
         Box(Modifier.fillMaxSize().padding(paddingValues)) {
-            if (selectedTabIndex == 0) {
-                LazyColumn(
-                    state = listState, modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(VoyagerTokens.Spacing.md, VoyagerTokens.Spacing.md, VoyagerTokens.Spacing.md, 32.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    item(key = "trip_hero_header") {
-                        TripCard(trip = trip, onTripClick = {}, onDeleteTrip = { showDeleteTripDialog = true }, isHeroOverview = true, enableSlideshow = true)
-                        Spacer(Modifier.height(VoyagerTokens.Spacing.sm))
-                    }
-                    if (hasInsights) {
-                        item(key = "trip_insights_strip") {
-                            TripInsightsStrip(trip = trip)
-                            Spacer(Modifier.height(VoyagerTokens.Spacing.md))
-                        }
-                    }
-                    item(key = "trip_journeys_header") {
-                        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.trip_saved_journeys_header, trip.journeys.size), style = VoyagerTokens.Type.micro, color = palette.text.tertiary)
-                            if (trip.journeys.size > 1) Box {
-                                Row(
-                                    Modifier.clip(RoundedCornerShape(VoyagerTokens.Radius.pill)).background(palette.bg.elevated)
-                                        .border(1.dp, palette.border.subtle, RoundedCornerShape(VoyagerTokens.Radius.pill))
-                                        .clickable { showSortMenu = true }.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    Arrangement.spacedBy(4.dp), Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Outlined.SwapVert, null, Modifier.size(14.dp), palette.brand.c500)
-                                    Text(stringResource(R.string.trip_sort_button), style = VoyagerTokens.Type.micro.copy(fontWeight = FontWeight.Bold), color = palette.text.primary)
-                                }
-                                DropdownMenu(showSortMenu, { showSortMenu = false }, Modifier.background(palette.bg.elevated)) {
-                                    TripSortMode.entries.forEach { m ->
-                                        val sel = m == sortMode
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(m.labelRes), color = if (sel) palette.brand.c500 else palette.text.primary, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) },
-                                            trailingIcon = if (sel) ({ Icon(Icons.Outlined.Check, null, Modifier.size(16.dp), palette.brand.c500) }) else null,
-                                            onClick = {
-                                                showSortMenu = false
-                                                if (m == TripSortMode.CUSTOM && sortMode != TripSortMode.CUSTOM) {
-                                                    val seed = displayedJourneys.toList(); customOrder.clear(); customOrder.addAll(seed)
-                                                    plannerViewModel.reorderJourneys(trip.id, seed.map { it.id })
-                                                }
-                                                sortMode = m; prefs.edit().putString(sortKey, m.name).apply()
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (sortMode == TripSortMode.CUSTOM && trip.journeys.size > 1) {
-                        item(key = "trip_custom_hint") {
-                            Text(stringResource(R.string.trip_sort_custom_hint), style = VoyagerTokens.Type.micro, color = palette.text.tertiary, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
-                        }
-                    }
-                    if (trip.journeys.isEmpty()) {
-                        item(key = "empty_journeys") {
-                            VoyagerGlassCard(modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.fillMaxWidth().padding(VoyagerTokens.Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(Icons.Outlined.Train, null, tint = palette.brand.c500, modifier = Modifier.size(36.dp))
-                                    Spacer(Modifier.height(VoyagerTokens.Spacing.sm))
-                                    Text(stringResource(R.string.trip_empty_journeys_title), style = VoyagerTokens.Type.h3, color = palette.text.primary)
-                                    Spacer(Modifier.height(VoyagerTokens.Spacing.xxs))
-                                    Text(stringResource(R.string.trip_empty_journeys_subtitle, trip.name), style = VoyagerTokens.Type.caption, color = palette.text.secondary, textAlign = TextAlign.Center)
-                                }
-                            }
-                        }
-                    } else {
             if (selectedTabIndex == 0) {
                 LazyColumn(
                     state = listState, modifier = Modifier.fillMaxSize(),

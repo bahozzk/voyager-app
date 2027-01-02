@@ -247,7 +247,7 @@ fun TripCard(
                     }
                     if (isFeatured) {
                         Spacer(Modifier.height(8.dp))
-                        RouteProgressBar(0.35f, trip.journeys.any { it.transfers > 0 }, Modifier.fillMaxWidth())
+                        RouteProgressBar(progress = 0.35f, hasTransfers = trip.journeys.any { it.transfers > 0 }, modifier = Modifier.fillMaxWidth())
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
